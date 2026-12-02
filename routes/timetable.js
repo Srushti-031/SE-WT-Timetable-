@@ -7,7 +7,6 @@ router.use(requireLogin);
 
 function renderTimetable(req, res, errorMsg = null, successMsg = null) {
     const user = req.session.user;
-    const selectedSem = req.query.sem || 'All';
 
     let sql = `
         SELECT te.*, u.name AS faculty_name 
@@ -15,35 +14,44 @@ function renderTimetable(req, res, errorMsg = null, successMsg = null) {
         JOIN users u ON te.faculty_id = u.user_id
     `;
     const params = [];
-    const conditions = [];
 
-    // Faculty sees only their assigned classes across all semesters
+    // Faculty sees only their assigned classes across both semesters
     if (user.role === 'faculty') {
-        conditions.push('te.faculty_id = ?');
+        sql += ' WHERE te.faculty_id = ? ';
         params.push(user.user_id);
-    } else if (selectedSem !== 'All') {
-        conditions.push('te.semester = ?');
-        params.push(selectedSem);
-    }
-
-    if (conditions.length > 0) {
-        sql += ' WHERE ' + conditions.join(' AND ');
     }
 
     sql += ` ORDER BY FIELD(te.academic_day, 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'), te.timeslot `;
 
+    // 1. Fetch faculty list for Admin dropdown
     db.query('SELECT user_id, name FROM users WHERE role = "faculty"', (err, facultyList) => {
         if (err) throw err;
 
-        db.query(sql, params, (err2, timetable) => {
-            if (err2) throw err2;
-            res.render('timetable', {
-                timetable,
-                facultyList,
-                selectedSem,
-                error: errorMsg,
-                success: successMsg,
-                user
+        // 2. Fetch existing subject assignments per faculty for the conflict warning
+        const assignmentSql = `
+            SELECT faculty_id, GROUP_CONCAT(DISTINCT subject_name SEPARATOR '||') AS assigned_subjects
+            FROM timetable_entries
+            GROUP BY faculty_id
+        `;
+        db.query(assignmentSql, (errAssign, assignmentRows) => {
+            if (errAssign) throw errAssign;
+
+            const facultyAssignments = {};
+            (assignmentRows || []).forEach(row => {
+                facultyAssignments[row.faculty_id] = row.assigned_subjects ? row.assigned_subjects.split('||') : [];
+            });
+
+            // 3. Fetch timetable entries
+            db.query(sql, params, (err2, timetable) => {
+                if (err2) throw err2;
+                res.render('timetable', {
+                    timetable,
+                    facultyList,
+                    facultyAssignments,
+                    error: errorMsg,
+                    success: successMsg,
+                    user
+                });
             });
         });
     });
@@ -58,7 +66,7 @@ router.get('/', (req, res) => {
 router.post('/', requireRole('admin'), (req, res) => {
     const { academic_day, timeslot, semester, subject_name, faculty_id, room_name } = req.body;
 
-    // Check 1: Room Clash (Across all semesters)
+    // Hard Constraint 1: Room Clash (Across ALL semesters)
     const roomCheckSql = 'SELECT * FROM timetable_entries WHERE academic_day = ? AND timeslot = ? AND room_name = ?';
     db.query(roomCheckSql, [academic_day, timeslot, room_name], (err, roomClashes) => {
         if (err) throw err;
@@ -70,7 +78,7 @@ router.post('/', requireRole('admin'), (req, res) => {
             );
         }
 
-        // Check 2: Faculty Clash (Across all semesters)
+        // Hard Constraint 2: Faculty Clash (Across ALL semesters)
         const facultyCheckSql = 'SELECT * FROM timetable_entries WHERE academic_day = ? AND timeslot = ? AND faculty_id = ?';
         db.query(facultyCheckSql, [academic_day, timeslot, faculty_id], (err2, facultyClashes) => {
             if (err2) throw err2;

@@ -6,7 +6,7 @@
     <title><%= user.role === 'admin' ? 'Master Timetable' : 'My Timetable' %></title>
     <link rel="stylesheet" href="/style.css">
     <style>
-        .container { max-width: 1000px; margin: 30px auto; padding: 0 20px; }
+        .container { max-width: 1250px; margin: 30px auto; padding: 0 20px; }
         .nav-bar { display: flex; justify-content: space-between; align-items: center; background: white; padding: 14px 20px; border-radius: 8px; margin-bottom: 24px; border: 1px solid #eee; }
         .nav-bar a { color: #a7192d; text-decoration: none; font-weight: bold; margin-right: 15px; }
         .nav-bar a:hover { text-decoration: underline; }
@@ -36,7 +36,6 @@
             font-weight: bold;
             font-size: 13px;
             cursor: pointer;
-            text-decoration: none;
             transition: 0.2s;
         }
         .sem-pill.active {
@@ -51,24 +50,93 @@
         .btn-submit { grid-column: span 2; padding: 12px; font-size: 15px; }
         .error { color: #d93025; background: #fce8e6; padding: 12px; border-radius: 6px; font-weight: bold; margin-bottom: 15px; grid-column: span 2; }
         .success { color: #188038; background: #e6f4ea; padding: 12px; border-radius: 6px; font-weight: bold; margin-bottom: 15px; grid-column: span 2; }
-        table { width: 100%; border-collapse: collapse; margin-top: 25px; }
-        th, td { border: 1px solid #eee; padding: 12px; text-align: left; font-size: 14px; }
-        th { background: #fdf2f4; color: #a7192d; }
-        
-        /* Badges for student target cohorts */
-        .target-badge {
-            display: inline-block;
-            padding: 5px 12px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: bold;
-            letter-spacing: 0.3px;
-        }
-        .badge-sem3 { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
-        .badge-sem5 { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
 
-        .del-btn { background: #d93025; color: white; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-size: 12px; width: auto; }
+        /* 3rd Sem vs 5th Sem Side-by-Side Split Grid */
+        .timetable-split-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+            margin-top: 30px;
+        }
+        @media (max-width: 950px) {
+            .timetable-split-grid { grid-template-columns: 1fr; }
+        }
+
+        .sem-panel {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        .sem-panel-header {
+            padding: 14px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .sem-panel-header h3 { margin: 0; font-size: 16px; font-weight: 700; }
+        
+        .panel-sem3 .sem-panel-header {
+            background: #f0f9ff;
+            border-bottom: 2px solid #0284c7;
+            color: #0369a1;
+        }
+        .panel-sem5 .sem-panel-header {
+            background: #fefce8;
+            border-bottom: 2px solid #d97706;
+            color: #b45309;
+        }
+
+        .badge-count {
+            padding: 3px 9px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .panel-sem3 .badge-count { background: #bae6fd; color: #0284c7; }
+        .panel-sem5 .badge-count { background: #fde68a; color: #b45309; }
+
+        .split-table { width: 100%; border-collapse: collapse; }
+        .split-table th, .split-table td { border-bottom: 1px solid #f1f5f9; padding: 10px 12px; text-align: left; font-size: 13px; }
+        .split-table th { background: #fafafa; color: #475569; font-weight: 600; }
+        .split-table tr:hover { background: #f8fafc; }
+        .room-tag { background: #f1f5f9; color: #334155; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: 500; display: inline-block; white-space: nowrap; }
+
+        .del-btn { background: #d93025; color: white; border: none; padding: 5px 8px; border-radius: 4px; cursor: pointer; font-size: 11px; }
         .del-btn:hover { background: #b71c1c; }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.55);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+        .modal-card {
+            background: white;
+            padding: 26px 30px;
+            border-radius: 10px;
+            max-width: 520px;
+            width: 90%;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+            border-top: 5px solid #a7192d;
+        }
+        .modal-btn {
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+        }
+        .btn-no { background: #e5e7eb; color: #374151; }
+        .btn-no:hover { background: #d1d5db; }
+        .btn-yes { background: #a7192d; color: white; }
+        .btn-yes:hover { background: #8b1424; }
     </style>
 </head>
 <body class="dashboard-body">
@@ -89,9 +157,9 @@
         <div class="feature-card">
             <% if (user.role === 'admin') { %>
                 <h2>Academic Timetable Allocation Engine</h2>
-                <p style="color: #666; margin-top: 4px;">Select the active semester to schedule classes with automatic collision detection across rooms and faculty.</p>
+                <p style="color: #666; margin-top: 4px;">Allocate class and laboratory slots with real-time room and faculty collision verification.</p>
 
-                <!-- 1. ACTIVE OPERATING SEMESTER SELECTOR FOR ADMIN -->
+                <!-- STEP 1: OPERATING SEMESTER TOGGLE -->
                 <div class="semester-switcher-box">
                     <h4>Step 1: Set Operating Semester</h4>
                     <div class="sem-pill-group">
@@ -107,11 +175,9 @@
                 <% if (error) { %><p class="error"><%= error %></p><% } %>
                 <% if (success) { %><p class="success"><%= success %></p><% } %>
 
-                <!-- 2. ALLOCATION FORM (ADAPTS TO OPERATING SEMESTER) -->
+                <!-- STEP 2: ALLOCATION FORM -->
                 <form action="/timetable" method="POST" id="allocationForm">
                     <h3 id="formTitle">Step 2: Allocate Slot for 3rd Sem CS-AI</h3>
-
-                    <!-- Hidden Semester input synced with the pill buttons -->
                     <input type="hidden" name="semester" id="semesterInput" value="3rd Sem CS-AI">
 
                     <div>
@@ -145,13 +211,13 @@
                     <div>
                         <label style="font-weight: bold; font-size: 13px;">Course / Subject</label>
                         <select name="subject_name" id="subjectDropdown" required>
-                            <!-- Dynamically populated by JS based on operating semester -->
+                            <!-- Dynamically loaded by script -->
                         </select>
                     </div>
 
                     <div>
                         <label style="font-weight: bold; font-size: 13px;">Assigned Faculty</label>
-                        <select name="faculty_id" required>
+                        <select name="faculty_id" id="facultyDropdown" required>
                             <option value="">-- Select Faculty Member --</option>
                             <% facultyList.forEach(f => { %>
                                 <option value="<%= f.user_id %>"><%= f.name %></option>
@@ -172,81 +238,133 @@
                 </form>
 
             <% } else { %>
-                <!-- FACULTY VIEW: CONSOLIDATED PERSONAL SCHEDULE -->
+                <!-- FACULTY VIEW -->
                 <h2>My Complete Teaching Schedule</h2>
                 <p style="color: #666; margin-top: 4px;">
-                    Consolidated teaching hours for <strong><%= user.name %></strong> showing exactly which semester batch of students you are assigned to.
+                    Consolidated schedule for <strong><%= user.name %></strong> across 3rd and 5th Semester cohorts.
                 </p>
                 <% if (error) { %><p class="error"><%= error %></p><% } %>
                 <% if (success) { %><p class="success"><%= success %></p><% } %>
             <% } %>
 
-            <!-- TIMETABLE TABLE -->
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 35px;">
-                <h3 style="margin: 0;">
-                    <%= user.role === 'admin' ? 'Master Timetable Entries' : 'My Weekly Lecture & Lab Slots' %>
-                </h3>
+            <!-- SEPARATE ENTRIES FOR 3RD & 5TH SEM -->
+            <% 
+                const entries = typeof timetable !== 'undefined' ? timetable : [];
+                const sem3List = entries.filter(t => t.semester && t.semester.includes('3'));
+                const sem5List = entries.filter(t => t.semester && t.semester.includes('5'));
+            %>
 
-                <% if (user.role === 'admin') { %>
-                <!-- Admin Table Filter -->
-                <div style="font-size: 13px;">
-                    <strong>Filter Table: </strong>
-                    <a href="/timetable?sem=All" style="color: <%= selectedSem === 'All' ? '#a7192d' : '#666' %>; font-weight: <%= selectedSem === 'All' ? 'bold' : 'normal' %>;">All</a> | 
-                    <a href="/timetable?sem=3rd Sem CS-AI" style="color: <%= selectedSem === '3rd Sem CS-AI' ? '#a7192d' : '#666' %>; font-weight: <%= selectedSem === '3rd Sem CS-AI' ? 'bold' : 'normal' %>;">3rd Sem</a> | 
-                    <a href="/timetable?sem=5th Sem CS-AI" style="color: <%= selectedSem === '5th Sem CS-AI' ? '#a7192d' : '#666' %>; font-weight: <%= selectedSem === '5th Sem CS-AI' ? 'bold' : 'normal' %>;">5th Sem</a>
-                </div>
-                <% } %>
-            </div>
-
-            <table>
-                <thead>
-                    <tr>
-                        <th>Day</th>
-                        <th>Timeslot</th>
-                        <th>Target Students</th>
-                        <th>Subject</th>
-                        <% if (user.role === 'admin') { %><th>Assigned Faculty</th><% } %>
-                        <th>Venue</th>
-                        <% if (user.role === 'admin') { %><th>Action</th><% } %>
-                    </tr>
-                </thead>
-                <tbody>
-                    <% if (timetable.length === 0) { %>
-                        <tr>
-                            <td colspan="<%= user.role === 'admin' ? 7 : 5 %>" style="text-align: center; color: #777; padding: 20px;">
-                                <%= user.role === 'admin' ? 'No timetable slots allocated for this view.' : 'You have no assigned classes scheduled yet.' %>
-                            </td>
-                        </tr>
-                    <% } %>
-                    <% timetable.forEach(t => { %>
-                        <tr>
-                            <td><strong><%= t.academic_day %></strong></td>
-                            <td><%= t.timeslot %></td>
-                            <td>
-                                <% if (t.semester === '5th Sem CS-AI') { %>
-                                    <span class="target-badge badge-sem5">5th Sem CS-AI Students</span>
-                                <% } else { %>
-                                    <span class="target-badge badge-sem3">3rd Sem CS-AI Students</span>
-                                <% } %>
-                            </td>
-                            <td><strong><%= t.subject_name %></strong></td>
-                            <% if (user.role === 'admin') { %><td><%= t.faculty_name %></td><% } %>
-                            <td><%= t.room_name %></td>
-                            <% if (user.role === 'admin') { %>
-                            <td>
-                                <form action="/timetable/delete/<%= t.entry_id %>" method="POST" style="margin: 0;">
-                                    <button type="submit" class="del-btn" onclick="return confirm('Remove this schedule entry?')">Delete</button>
-                                </form>
-                            </td>
+            <!-- SIDE-BY-SIDE SPLIT SECTION -->
+            <div class="timetable-split-grid">
+                
+                <!-- 3RD SEMESTER COLUMN (LEFT) -->
+                <div class="sem-panel panel-sem3">
+                    <div class="sem-panel-header">
+                        <h3>3rd Sem CS-AI Timetable</h3>
+                        <span class="badge-count"><%= sem3List.length %> Classes</span>
+                    </div>
+                    <table class="split-table">
+                        <thead>
+                            <tr>
+                                <th>Day & Time</th>
+                                <th>Subject</th>
+                                <% if (user.role === 'admin') { %><th>Faculty</th><% } %>
+                                <th>Venue</th>
+                                <% if (user.role === 'admin') { %><th>Action</th><% } %>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (sem3List.length === 0) { %>
+                                <tr>
+                                    <td colspan="<%= user.role === 'admin' ? 5 : 3 %>" style="text-align: center; color: #888; padding: 25px 10px;">
+                                        <%= user.role === 'admin' ? 'No slots allocated for 3rd Sem yet.' : 'No 3rd Sem classes assigned.' %>
+                                    </td>
+                                </tr>
                             <% } %>
-                        </tr>
-                    <% }) %>
-                </tbody>
-            </table>
+                            <% sem3List.forEach(t => { %>
+                                <tr>
+                                    <td>
+                                        <strong><%= t.academic_day %></strong><br>
+                                        <span style="font-size: 11px; color: #64748b;"><%= t.timeslot %></span>
+                                    </td>
+                                    <td><strong><%= t.subject_name %></strong></td>
+                                    <% if (user.role === 'admin') { %><td style="font-size: 12px;"><%= t.faculty_name %></td><% } %>
+                                    <td><span class="room-tag"><%= t.room_name %></span></td>
+                                    <% if (user.role === 'admin') { %>
+                                    <td>
+                                        <form action="/timetable/delete/<%= t.entry_id %>" method="POST" style="margin: 0;">
+                                            <button type="submit" class="del-btn" onclick="return confirm('Remove this schedule entry?')">Delete</button>
+                                        </form>
+                                    </td>
+                                    <% } %>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 5TH SEMESTER COLUMN (RIGHT) -->
+                <div class="sem-panel panel-sem5">
+                    <div class="sem-panel-header">
+                        <h3>5th Sem CS-AI Timetable</h3>
+                        <span class="badge-count"><%= sem5List.length %> Classes</span>
+                    </div>
+                    <table class="split-table">
+                        <thead>
+                            <tr>
+                                <th>Day & Time</th>
+                                <th>Subject</th>
+                                <% if (user.role === 'admin') { %><th>Faculty</th><% } %>
+                                <th>Venue</th>
+                                <% if (user.role === 'admin') { %><th>Action</th><% } %>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (sem5List.length === 0) { %>
+                                <tr>
+                                    <td colspan="<%= user.role === 'admin' ? 5 : 3 %>" style="text-align: center; color: #888; padding: 25px 10px;">
+                                        <%= user.role === 'admin' ? 'No slots allocated for 5th Sem yet.' : 'No 5th Sem classes assigned.' %>
+                                    </td>
+                                </tr>
+                            <% } %>
+                            <% sem5List.forEach(t => { %>
+                                <tr>
+                                    <td>
+                                        <strong><%= t.academic_day %></strong><br>
+                                        <span style="font-size: 11px; color: #64748b;"><%= t.timeslot %></span>
+                                    </td>
+                                    <td><strong><%= t.subject_name %></strong></td>
+                                    <% if (user.role === 'admin') { %><td style="font-size: 12px;"><%= t.faculty_name %></td><% } %>
+                                    <td><span class="room-tag"><%= t.room_name %></span></td>
+                                    <% if (user.role === 'admin') { %>
+                                    <td>
+                                        <form action="/timetable/delete/<%= t.entry_id %>" method="POST" style="margin: 0;">
+                                            <button type="submit" class="del-btn" onclick="return confirm('Remove this schedule entry?')">Delete</button>
+                                        </form>
+                                    </td>
+                                    <% } %>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
         </div>
     </div>
 
-    <!-- Client-side script for dynamic semester switcher and subject population -->
+    <!-- Modal for Multiple Course Assignment Confirmation -->
+    <div id="courseConflictModal" class="modal-overlay" style="display: none;">
+        <div class="modal-card">
+            <h3 style="color: #a7192d; margin-top: 0;">Confirm Additional Course Assignment</h3>
+            <p id="modalMessage" style="font-size: 15px; line-height: 1.5; color: #333; margin: 15px 0 25px 0;"></p>
+            <div style="display: flex; justify-content: flex-end; gap: 12px;">
+                <button type="button" id="modalBtnNo" class="modal-btn btn-no">No, Cancel</button>
+                <button type="button" id="modalBtnYes" class="modal-btn btn-yes">Yes, Assign Subject</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         const semesterCourses = {
             '3rd Sem CS-AI': [
@@ -267,6 +385,17 @@
             ]
         };
 
+        const courseFacultyMap = {
+            'Operating Systems Principles & Programming (OSPP)': 'Prof. Arundhati',
+            'OSPP': 'Prof. Arundhati',
+            'Web Technology (WT)': 'Prof. Malikarjun',
+            'WT': 'Prof. Malikarjun',
+            'Design and Analysis of Algorithms (DAA)': 'Prof. Maheshgowda',
+            'DAA': 'Prof. Maheshgowda',
+            'Discrete Mathematical Structures (DMS)': 'Prof. Nagratna',
+            'DMS': 'Prof. Nagratna'
+        };
+
         function setOperatingSemester(sem) {
             const semInput = document.getElementById('semesterInput');
             const formTitle = document.getElementById('formTitle');
@@ -274,7 +403,7 @@
             const btnSem5 = document.getElementById('btnSem5');
             const dropdown = document.getElementById('subjectDropdown');
 
-            if (!semInput) return; // Not admin view
+            if (!semInput) return;
 
             semInput.value = sem;
             formTitle.textContent = 'Step 2: Allocate Slot for ' + sem;
@@ -287,7 +416,6 @@
                 btnSem3.classList.remove('active');
             }
 
-            // Repopulate subjects
             dropdown.innerHTML = '<option value="">-- Select Subject for ' + sem + ' --</option>';
             semesterCourses[sem].forEach(course => {
                 const opt = document.createElement('option');
@@ -297,9 +425,89 @@
             });
         }
 
-        // Initialize on load for admin
         if (document.getElementById('semesterInput')) {
             setOperatingSemester('3rd Sem CS-AI');
+        }
+
+        // Auto-select faculty based on chosen subject
+        const subjectEl = document.getElementById('subjectDropdown');
+        const facultyEl = document.getElementById('facultyDropdown');
+        if (subjectEl && facultyEl) {
+            subjectEl.addEventListener('change', function() {
+                const defaultTeacher = courseFacultyMap[this.value];
+                if (defaultTeacher) {
+                    for (let i = 0; i < facultyEl.options.length; i++) {
+                        if (facultyEl.options[i].text.toLowerCase().includes(defaultTeacher.toLowerCase())) {
+                            facultyEl.selectedIndex = i;
+                            break;
+                        }
+                    }
+                }
+            });
+        }
+
+        // Helper to check if two course titles match
+        function isSameSubject(s1, s2) {
+            if (!s1 || !s2) return false;
+            const str1 = s1.trim().toLowerCase();
+            const str2 = s2.trim().toLowerCase();
+            if (str1 === str2) return true;
+
+            const extractCode = (str) => {
+                const match = str.match(/\(([^)]+)\)/);
+                return match ? match[1].toLowerCase() : str;
+            };
+
+            const code1 = extractCode(str1);
+            const code2 = extractCode(str2);
+
+            return code1 === code2 || str1.includes(code2) || str2.includes(code1);
+        }
+
+        // Confirmation modal check for multiple subject assignments
+        const facultyAssignments = <%- JSON.stringify(typeof facultyAssignments !== 'undefined' ? facultyAssignments : {}) %>;
+        let bypassCheck = false;
+
+        const allocForm = document.getElementById('allocationForm');
+        if (allocForm) {
+            allocForm.addEventListener('submit', function(e) {
+                if (bypassCheck) return true;
+
+                const facultySelect = document.getElementById('facultyDropdown');
+                const subjectSelect = document.getElementById('subjectDropdown');
+
+                const facultyId = facultySelect.value;
+                const facultyName = facultySelect.options[facultySelect.selectedIndex].text;
+                const selectedSubject = subjectSelect.value;
+
+                const existingSubjects = facultyAssignments[facultyId];
+
+                if (existingSubjects && existingSubjects.length > 0) {
+                    const alreadyTeachesThis = existingSubjects.some(sub => isSameSubject(sub, selectedSubject));
+
+                    if (!alreadyTeachesThis) {
+                        e.preventDefault();
+
+                        const modal = document.getElementById('courseConflictModal');
+                        const modalMsg = document.getElementById('modalMessage');
+
+                        modalMsg.innerHTML = `Faculty <strong>${facultyName}</strong> is already assigned to <strong>${existingSubjects.join(', ')}</strong>.<br><br>Do you want to assign another subject (<strong>${selectedSubject}</strong>) for this faculty?`;
+
+                        modal.style.display = 'flex';
+                        return false;
+                    }
+                }
+            });
+
+            document.getElementById('modalBtnNo').addEventListener('click', function() {
+                document.getElementById('courseConflictModal').style.display = 'none';
+            });
+
+            document.getElementById('modalBtnYes').addEventListener('click', function() {
+                bypassCheck = true;
+                document.getElementById('courseConflictModal').style.display = 'none';
+                allocForm.submit();
+            });
         }
     </script>
 </body>
