@@ -12,6 +12,80 @@
         .nav-bar a:hover { text-decoration: underline; }
         .feature-card { background: white; padding: 25px; border-radius: 10px; border: 1px solid #eee; box-shadow: 0 4px 15px rgba(0,0,0,0.03); }
 
+        /* Reschedule Interactive Prompt Card */
+        .notif-container { margin-bottom: 24px; }
+        .reschedule-card {
+            background: #fffdf5;
+            border: 2px solid #f59e0b;
+            border-left: 8px solid #d97706;
+            border-radius: 8px;
+            padding: 18px 22px;
+            margin-bottom: 14px;
+            box-shadow: 0 4px 12px rgba(217, 119, 6, 0.08);
+        }
+        .reschedule-badge {
+            background: #fef3c7;
+            color: #92400e;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 12px;
+            letter-spacing: 1px;
+            display: inline-block;
+            margin-bottom: 8px;
+        }
+        .reschedule-card p { margin: 6px 0; color: #451a03; font-size: 14px; line-height: 1.5; }
+        .reschedule-question {
+            margin-top: 10px !important;
+            font-size: 15px !important;
+            color: #78350f !important;
+        }
+        .reschedule-btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 14px;
+            flex-wrap: wrap;
+        }
+        .btn-reschedule-yes {
+            background: #15803d;
+            color: white;
+            border: none;
+            padding: 9px 18px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-reschedule-yes:hover { background: #166534; }
+        .btn-reschedule-no {
+            background: #dc2626;
+            color: white;
+            border: none;
+            padding: 9px 18px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-reschedule-no:hover { background: #b91c1c; }
+
+        .notif-box {
+            background: #fffbeb;
+            border-left: 5px solid #d97706;
+            padding: 12px 16px;
+            border-radius: 4px;
+            margin-bottom: 8px;
+            font-size: 13px;
+            color: #92400e;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .notif-box.accepted { background: #ecfdf5; border-left-color: #10b981; color: #065f46; }
+        .notif-box.declined { background: #fef2f2; border-left-color: #ef4444; color: #991b1b; }
+
         /* Operating Semester Switcher */
         .semester-switcher-box {
             background: #fff5f6;
@@ -38,20 +112,18 @@
             cursor: pointer;
             transition: 0.2s;
         }
-        .sem-pill.active {
-            background: #a7192d;
-            color: white;
-        }
+        .sem-pill.active { background: #a7192d; color: white; }
 
         form { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 15px; }
         form h3 { grid-column: span 2; margin: 0; }
         select, input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; outline: none; }
         select:focus, input:focus { border-color: #a7192d; }
-        .btn-submit { grid-column: span 2; padding: 12px; font-size: 15px; }
+        .btn-submit { grid-column: span 2; padding: 12px; font-size: 15px; background: #a7192d; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
+        .btn-submit:hover { background: #8b1424; }
         .error { color: #d93025; background: #fce8e6; padding: 12px; border-radius: 6px; font-weight: bold; margin-bottom: 15px; grid-column: span 2; }
         .success { color: #188038; background: #e6f4ea; padding: 12px; border-radius: 6px; font-weight: bold; margin-bottom: 15px; grid-column: span 2; }
 
-        /* 3rd Sem vs 5th Sem Side-by-Side Split Grid */
+        /* Split Grid Layout */
         .timetable-split-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -77,23 +149,10 @@
         }
         .sem-panel-header h3 { margin: 0; font-size: 16px; font-weight: 700; }
         
-        .panel-sem3 .sem-panel-header {
-            background: #f0f9ff;
-            border-bottom: 2px solid #0284c7;
-            color: #0369a1;
-        }
-        .panel-sem5 .sem-panel-header {
-            background: #fefce8;
-            border-bottom: 2px solid #d97706;
-            color: #b45309;
-        }
+        .panel-sem3 .sem-panel-header { background: #f0f9ff; border-bottom: 2px solid #0284c7; color: #0369a1; }
+        .panel-sem5 .sem-panel-header { background: #fefce8; border-bottom: 2px solid #d97706; color: #b45309; }
 
-        .badge-count {
-            padding: 3px 9px;
-            border-radius: 12px;
-            font-size: 12px;
-            font-weight: 600;
-        }
+        .badge-count { padding: 3px 9px; border-radius: 12px; font-size: 12px; font-weight: 600; }
         .panel-sem3 .badge-count { background: #bae6fd; color: #0284c7; }
         .panel-sem5 .badge-count { background: #fde68a; color: #b45309; }
 
@@ -106,7 +165,7 @@
         .del-btn { background: #d93025; color: white; border: none; padding: 5px 8px; border-radius: 4px; cursor: pointer; font-size: 11px; }
         .del-btn:hover { background: #b71c1c; }
 
-        /* Modal Styles */
+        /* Modal Overlay */
         .modal-overlay {
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
@@ -125,14 +184,7 @@
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
             border-top: 5px solid #a7192d;
         }
-        .modal-btn {
-            padding: 10px 20px;
-            border-radius: 6px;
-            font-size: 14px;
-            font-weight: bold;
-            cursor: pointer;
-            border: none;
-        }
+        .modal-btn { padding: 10px 20px; border-radius: 6px; font-size: 14px; font-weight: bold; cursor: pointer; border: none; }
         .btn-no { background: #e5e7eb; color: #374151; }
         .btn-no:hover { background: #d1d5db; }
         .btn-yes { background: #a7192d; color: white; }
@@ -151,10 +203,49 @@
                 <a href="<%= user.role === 'admin' ? '/admin-dashboard.html' : '/faculty-dashboard.html' %>">&larr; Return to Dashboard</a>
                 <a href="/preferences">Preferences</a>
                 <a href="/bookings">Auditorium</a>
+                <% if (user.role === 'admin') { %><a href="/guest">Guest Faculty</a><% } %>
             </div>
         </div>
 
         <div class="feature-card">
+            <!-- NOTIFICATIONS & INTERACTIVE RESCHEDULE DECISION SECTION -->
+            <% if (typeof notifications !== 'undefined' && notifications.length > 0) { %>
+                <div class="notif-container">
+                    <% notifications.forEach(n => { %>
+                        <% if (n.status === 'pending' && n.proposed_slot) { %>
+                            <!-- ACTION REQUIRED: INTERACTIVE PROMPT -->
+                            <div class="reschedule-card">
+                                <span class="reschedule-badge">⚡ ACTION REQUIRED: SCHEDULE CHANGE</span>
+                                <p><strong><%= n.message %></strong></p>
+                                <p class="reschedule-question">
+                                    Do you want to reschedule this lecture to <strong><%= n.proposed_slot %></strong>?
+                                </p>
+                                <div class="reschedule-btn-group">
+                                    <form action="/timetable/reschedule/accept/<%= n.notif_id %>" method="POST" style="margin: 0; display: inline;">
+                                        <button type="submit" class="btn-reschedule-yes">
+                                            ✓ Yes, Reschedule to <%= n.proposed_slot %>
+                                        </button>
+                                    </form>
+                                    <form action="/timetable/reschedule/decline/<%= n.notif_id %>" method="POST" style="margin: 0; display: inline;">
+                                        <button type="submit" class="btn-reschedule-no" onclick="return confirm('Are you sure you want to decline this slot and cancel the class session?')">
+                                            ✗ No, Cancel Class
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        <% } else { %>
+                            <div class="notif-box <%= n.status === 'accepted' ? 'accepted' : (n.status === 'declined' ? 'declined' : '') %>">
+                                <span>
+                                    <strong>🔔 <%= n.status === 'accepted' ? 'Rescheduled' : (n.status === 'declined' ? 'Cancelled' : 'Notice') %>:</strong> 
+                                    <%= n.message %> <%= n.status === 'accepted' ? '(Confirmed by Faculty)' : (n.status === 'declined' ? '(Declined & Session Cancelled)' : '') %>
+                                </span>
+                                <span style="font-size: 11px; opacity: 0.8;"><%= new Date(n.created_at).toLocaleDateString() %></span>
+                            </div>
+                        <% } %>
+                    <% }) %>
+                </div>
+            <% } %>
+
             <% if (user.role === 'admin') { %>
                 <h2>Academic Timetable Allocation Engine</h2>
                 <p style="color: #666; margin-top: 4px;">Allocate class and laboratory slots with real-time room and faculty collision verification.</p>
@@ -210,9 +301,7 @@
 
                     <div>
                         <label style="font-weight: bold; font-size: 13px;">Course / Subject</label>
-                        <select name="subject_name" id="subjectDropdown" required>
-                            <!-- Dynamically loaded by script -->
-                        </select>
+                        <select name="subject_name" id="subjectDropdown" required></select>
                     </div>
 
                     <div>
@@ -238,16 +327,14 @@
                 </form>
 
             <% } else { %>
-                <!-- FACULTY VIEW -->
                 <h2>My Complete Teaching Schedule</h2>
                 <p style="color: #666; margin-top: 4px;">
-                    Consolidated schedule for <strong><%= user.name %></strong> across 3rd and 5th Semester cohorts.
+                    Consolidated teaching hours for <strong><%= user.name %></strong> across 3rd and 5th Semester cohorts.
                 </p>
                 <% if (error) { %><p class="error"><%= error %></p><% } %>
                 <% if (success) { %><p class="success"><%= success %></p><% } %>
             <% } %>
 
-            <!-- SEPARATE ENTRIES FOR 3RD & 5TH SEM -->
             <% 
                 const entries = typeof timetable !== 'undefined' ? timetable : [];
                 const sem3List = entries.filter(t => t.semester && t.semester.includes('3'));
@@ -353,7 +440,7 @@
         </div>
     </div>
 
-    <!-- Modal for Multiple Course Assignment Confirmation -->
+    <!-- MODAL OVERLAY -->
     <div id="courseConflictModal" class="modal-overlay" style="display: none;">
         <div class="modal-card">
             <h3 style="color: #a7192d; margin-top: 0;">Confirm Additional Course Assignment</h3>
@@ -429,7 +516,6 @@
             setOperatingSemester('3rd Sem CS-AI');
         }
 
-        // Auto-select faculty based on chosen subject
         const subjectEl = document.getElementById('subjectDropdown');
         const facultyEl = document.getElementById('facultyDropdown');
         if (subjectEl && facultyEl) {
@@ -446,7 +532,6 @@
             });
         }
 
-        // Helper to check if two course titles match
         function isSameSubject(s1, s2) {
             if (!s1 || !s2) return false;
             const str1 = s1.trim().toLowerCase();
@@ -464,7 +549,6 @@
             return code1 === code2 || str1.includes(code2) || str2.includes(code1);
         }
 
-        // Confirmation modal check for multiple subject assignments
         const facultyAssignments = <%- JSON.stringify(typeof facultyAssignments !== 'undefined' ? facultyAssignments : {}) %>;
         let bypassCheck = false;
 
