@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .card-link { text-decoration: none; color: inherit; display: block; }
+        .dashboard-card:hover { transform: translateY(-3px); transition: 0.2s; box-shadow: 0 4px 15px rgba(0,0,0,0.1); cursor: pointer; }
+    </style>
+</head>
+<body class="dashboard-body">
+
+    <header class="dashboard-header">
+        <h2>KLE TECH | Admin Portal</h2>
+        <button id="logoutButton">Logout</button>
+    </header>
+
+    <main class="dashboard-content">
+        <h1 id="welcomeMessage">Welcome!</h1>
+        <p>Manage academic resources and university scheduling.</p>
+
+        <section class="dashboard-grid">
+            <a href="/timetable" class="card-link">
+                <div class="dashboard-card">
+                    <h3>Timetable Management (US-05/06)</h3>
+                    <p>Create and manage clash-free academic timetables.</p>
+                </div>
+            </a>
+
+            <a href="/bookings" class="card-link">
+                <div class="dashboard-card">
+                    <h3>Auditorium Booking (US-04)</h3>
+                    <p>Manage reservations and prevent double-booking.</p>
+                </div>
+            </a>
+
+            <a href="/preferences" class="card-link">
+                <div class="dashboard-card">
+                    <h3>Faculty Preferences (US-03)</h3>
+                    <p>Review submitted timing preferences and venue selections.</p>
+                </div>
+            </a>
+
+            <div class="dashboard-card" style="opacity: 0.7;">
+                <h3>Classroom Management</h3>
+                <p>Allocated venues: LHC 107 (Classroom) and Lab 6 (Lab).</p>
+            </div>
+
+            <div class="dashboard-card" style="opacity: 0.7;">
+                <h3>Course Management</h3>
+                <p>Configured: OSPP, DAA, SE, DMS, DBMS, WT.</p>
+            </div>
+
+            <div class="dashboard-card" style="opacity: 0.7;">
+                <h3>Dynamic Rescheduling</h3>
+                <p>Manage timetable changes and scheduling conflicts.</p>
+            </div>
+        </section>
+    </main>
+
+    <div id="dashboardPage" data-role="admin"></div>
+    <script src="script.js"></script>
+</body>
+</html>

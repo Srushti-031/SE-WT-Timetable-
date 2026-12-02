@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faculty Course Preferences</title>
+    <link rel="stylesheet" href="/style.css">
+    <style>
+        .container { max-width: 860px; margin: 30px auto; padding: 0 20px; }
+        .nav-bar { display: flex; justify-content: space-between; align-items: center; background: white; padding: 14px 20px; border-radius: 8px; margin-bottom: 24px; border: 1px solid #eee; }
+        .nav-bar a { color: #a7192d; text-decoration: none; font-weight: bold; margin-right: 15px; }
+        .nav-bar a:hover { text-decoration: underline; }
+        .feature-card { background: white; padding: 25px; border-radius: 10px; border: 1px solid #eee; box-shadow: 0 4px 15px rgba(0,0,0,0.03); }
+        form { display: grid; gap: 14px; margin-top: 15px; }
+        select, input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; outline: none; }
+        select:focus, input:focus { border-color: #a7192d; }
+        .btn-submit { padding: 12px; font-size: 15px; }
+        .msg { color: #188038; background: #e6f4ea; padding: 12px; border-radius: 6px; font-weight: bold; margin-bottom: 15px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 25px; }
+        th, td { border: 1px solid #eee; padding: 12px; text-align: left; font-size: 14px; }
+        th { background: #fdf2f4; color: #a7192d; }
+    </style>
+</head>
+<body class="dashboard-body">
+    <header class="dashboard-header">
+        <h2>KLE TECH | Preferences Portal</h2>
+        <span style="font-size: 14px;">Logged in as: <strong><%= user.name %></strong></span>
+    </header>
+
+    <div class="container">
+        <div class="nav-bar">
+            <div>
+                <a href="<%= user.role === 'admin' ? '/admin-dashboard.html' : '/faculty-dashboard.html' %>">&larr; Return to Dashboard</a>
+                <a href="/bookings">Auditorium</a>
+                <a href="/timetable">Master Timetable</a>
+            </div>
+        </div>
+
+        <div class="feature-card">
+            <h2>US-03: Faculty Course & Timing Preferences</h2>
+            <p style="color: #666; margin-top: 4px;">Submit course preferences with timeslots adapted to break hours.</p>
+
+            <% if (message) { %><p class="msg"><%= message %></p><% } %>
+
+            <form action="/preferences" method="POST">
+                <div>
+                    <label style="font-weight: bold; font-size: 13px;">Subject / Course</label>
+                    <select name="course_code" required>
+                        <option value="">-- Select Subject --</option>
+                        <option value="OSPP">OSPP</option>
+                        <option value="DAA">DAA</option>
+                        <option value="SOFTWARE ENGINEERING">SOFTWARE ENGINEERING</option>
+                        <option value="DMS">DMS</option>
+                        <option value="DBMS">DBMS</option>
+                        <option value="WT">WT</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label style="font-weight: bold; font-size: 13px;">Preferred Timeslot</label>
+                    <select name="preferred_timeslot" required>
+                        <option value="">-- Select Preferred Timeslot --</option>
+                        <option value="08:00 AM - 09:00 AM">08:00 AM - 09:00 AM</option>
+                        <option value="09:00 AM - 10:00 AM">09:00 AM - 10:00 AM</option>
+                        <option value="10:15 AM - 11:15 AM">10:15 AM - 11:15 AM</option>
+                        <option value="11:15 AM - 12:15 PM">11:15 AM - 12:15 PM</option>
+                        <option value="01:30 PM - 02:30 PM">01:30 PM - 02:30 PM</option>
+                        <option value="02:30 PM - 03:30 PM">02:30 PM - 03:30 PM</option>
+                        <option value="03:45 PM - 04:45 PM">03:45 PM - 04:45 PM</option>
+                        <option value="03:45 PM - 05:00 PM">03:45 PM - 05:00 PM</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label style="font-weight: bold; font-size: 13px;">Required Venue</label>
+                    <select name="room_type" required>
+                        <option value="">-- Select Venue --</option>
+                        <option value="LHC 107 (Classroom)">LHC 107 (Classroom)</option>
+                        <option value="Lab 6 (Lab)">Lab 6 (Lab)</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn-submit">Submit Preference</button>
+            </form>
+
+            <h3 style="margin-top: 30px;">Saved Department Preferences</h3>
+            <table>
+                <thead>
+                    <tr><th>Faculty Name</th><th>Course</th><th>Timeslot</th><th>Venue</th></tr>
+                </thead>
+                <tbody>
+                    <% if (prefs.length === 0) { %>
+                        <tr><td colspan="4" style="text-align: center; color: #777;">No preferences saved yet.</td></tr>
+                    <% } %>
+                    <% prefs.forEach(p => { %>
+                        <tr>
+                            <td><%= p.faculty_name %></td>
+                            <td><strong><%= p.course_code %></strong></td>
+                            <td><%= p.preferred_timeslot %></td>
+                            <td><%= p.room_type %></td>
+                        </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>
