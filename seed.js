@@ -6,15 +6,16 @@ async function setupAndSeed() {
     let pDb;
     try {
         const dbName = process.env.DB_NAME || 'university_timetable';
+const useSsl = process.env.DB_SSL === 'true';
 
-        pDb = await mysql.createConnection({
-            host: process.env.DB_HOST || 'localhost',
-            user: process.env.DB_USER || 'root',
-            password: process.env.DB_PASSWORD || '1507',
-            port: process.env.DB_PORT || 3306,
-            allowPublicKeyRetrieval: true,
-            ssl: false
-        });
+pDb = await mysql.createConnection({
+    host: process.env.DB_HOST || 'localhost',
+    user: process.env.DB_USER || 'root',
+    password: process.env.DB_PASSWORD || '1507',
+    port: parseInt(process.env.DB_PORT, 10) || 3306,
+    allowPublicKeyRetrieval: true,
+    ssl: useSsl ? { minVersion: 'TLSv1.2', rejectUnauthorized: false } : false
+});
 
         await pDb.query(`CREATE DATABASE IF NOT EXISTS \`${dbName}\``);
         await pDb.query(`USE \`${dbName}\``);
