@@ -1,9 +1,7 @@
 CREATE DATABASE IF NOT EXISTS university_timetable;
 USE university_timetable;
 
--- ====================================================================
--- 1. EP-01: Shared Users & Authentication
--- ====================================================================
+-- 1. Users Table (Admin & Faculty)
 CREATE TABLE IF NOT EXISTS users (
     user_id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
@@ -13,9 +11,7 @@ CREATE TABLE IF NOT EXISTS users (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- ====================================================================
--- 2. EP-02 (US-03): Faculty Course & Timing Preferences
--- ====================================================================
+-- 2. Faculty Preferences Table
 CREATE TABLE IF NOT EXISTS faculty_preferences (
     pref_id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
@@ -26,10 +22,7 @@ CREATE TABLE IF NOT EXISTS faculty_preferences (
     FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
 );
 
--- ====================================================================
--- 3. EP-02 (US-04): Auditorium Bookings (MAIN-AUD)
--- The UNIQUE KEY enforces conflict prevention at the database level
--- ====================================================================
+-- 3. Auditorium Bookings Table (MAIN-AUD Double-Booking Protection)
 CREATE TABLE IF NOT EXISTS auditorium_bookings (
     booking_id INT AUTO_INCREMENT PRIMARY KEY,
     room_id VARCHAR(50) NOT NULL DEFAULT 'MAIN-AUD',
@@ -42,33 +35,75 @@ CREATE TABLE IF NOT EXISTS auditorium_bookings (
     UNIQUE KEY uq_auditorium_slot (room_id, booking_date, timeslot)
 );
 
--- ====================================================================
--- 4. EP-02 (US-05 & US-06): Master Academic Timetable Allocations
--- UNIQUE KEY constraints prevent room double-booking & faculty overlap
--- ====================================================================
+-- 4. Courses & T-L-S Credit Distribution Table (Div A & Div B, 3rd & 5th Sem)
+CREATE TABLE IF NOT EXISTS courses (
+    course_id INT AUTO_INCREMENT PRIMARY KEY,
+    course_code VARCHAR(30) NOT NULL,
+    course_name VARCHAR(150) NOT NULL,
+    semester VARCHAR(50) NOT NULL DEFAULT '3rd Sem CS-AI (Div A)',
+    course_type ENUM('Theory', 'Lab') NOT NULL DEFAULT 'Theory',
+    duration_hours INT NOT NULL DEFAULT 1,
+    sessions_per_week INT NOT NULL DEFAULT 2,
+    theory_sessions INT NOT NULL DEFAULT 3,
+    lab_sessions INT NOT NULL DEFAULT 0,
+    self_study_credits INT NOT NULL DEFAULT 0,
+    lab_duration_hours INT NOT NULL DEFAULT 2,
+    faculty_id INT NOT NULL,
+    required_room_type VARCHAR(30) NOT NULL DEFAULT 'Classroom',
+    FOREIGN KEY (faculty_id) REFERENCES users(user_id) ON DELETE CASCADE
+);
+
+-- 5. Classroom & Laboratory Inventory Table
+CREATE TABLE IF NOT EXISTS rooms (
+    room_id INT AUTO_INCREMENT PRIMARY KEY,
+    room_name VARCHAR(100) UNIQUE NOT NULL,
+    room_type ENUM('Classroom', 'Lab', 'Auditorium') NOT NULL DEFAULT 'Classroom',
+    capacity INT NOT NULL DEFAULT 60,
+    facilities VARCHAR(200) DEFAULT 'Projector, Whiteboard, Wi-Fi'
+);
+
+-- 6. Fixed Semester Timetable Entries Table (Batch ALL / A1 / A2 / B1 / B2 & Draft Review)
 CREATE TABLE IF NOT EXISTS timetable_entries (
     entry_id INT AUTO_INCREMENT PRIMARY KEY,
     academic_day ENUM('Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday') NOT NULL,
     timeslot VARCHAR(50) NOT NULL,
-    subject_name VARCHAR(100) NOT NULL,
+    subject_name VARCHAR(180) NOT NULL,
     faculty_id INT NOT NULL,
-    room_name VARCHAR(50) NOT NULL,
-    semester VARCHAR(20) DEFAULT '3rd Sem CS-AI',
+    room_name VARCHAR(100) NOT NULL,
+    semester VARCHAR(50) DEFAULT '3rd Sem CS-AI (Div A)',
+    duration_hours INT NOT NULL DEFAULT 1,
+    batch VARCHAR(10) NOT NULL DEFAULT 'ALL',
+    status ENUM('draft', 'published') NOT NULL DEFAULT 'published',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (faculty_id) REFERENCES users(user_id) ON DELETE CASCADE,
-    UNIQUE KEY uq_room_clash (academic_day, timeslot, room_name),
-    UNIQUE KEY uq_faculty_clash (academic_day, timeslot, faculty_id)
+    FOREIGN KEY (faculty_id) REFERENCES users(user_id) ON DELETE CASCADE
 );
 
--- ====================================================================
--- 5. Seed Users for Immediate Testing
--- Passwords:
---   admin@kletech.ac.in   -> admin123
---   faculty accounts      -> faculty123
--- ====================================================================
-INSERT INTO users (name, email, password, role) VALUES 
-('Admin Coordinator', 'admin@kletech.ac.in', '$2b$10$w8Pj4qU4i02c/2Fq9v0Gv.qAeeh4e61yN05G5kQYt9yH9M7B/L7iq', 'admin'),
-('Prof. Arundhati', 'arundhati@kletech.ac.in', '$2b$10$Q7y0v9m9l4a7P9m8Q2P6/.j0x1/qXkZ6o3XvGf9nKjQzW/Z.iFv4a', 'faculty'),
-('Prof. Maheshgowda', 'maheshgowda@kletech.ac.in', '$2b$10$Q7y0v9m9l4a7P9m8Q2P6/.j0x1/qXkZ6o3XvGf9nKjQzW/Z.iFv4a', 'faculty'),
-('Prof. Malikarjun', 'malikarjun@kletech.ac.in', '$2b$10$Q7y0v9m9l4a7P9m8Q2P6/.j0x1/qXkZ6o3XvGf9nKjQzW/Z.iFv4a', 'faculty')
-ON DUPLICATE KEY UPDATE email=email;
+-- 7. Guest Lecture Requests Table (Separate from Master Timetable)
+CREATE TABLE IF NOT EXISTS guest_requests (
+    request_id INT AUTO_INCREMENT PRIMARY KEY,
+    requested_by_id INT NOT NULL,
+    speaker_name VARCHAR(100) NOT NULL,
+    organization VARCHAR(100) NOT NULL,
+    topic VARCHAR(200) NOT NULL,
+    semester VARCHAR(50) NOT NULL,
+    academic_day VARCHAR(20) NOT NULL,
+    timeslot VARCHAR(50) NOT NULL,
+    room_name VARCHAR(100) NOT NULL,
+    status ENUM('pending', 'approved', 'rejected') DEFAULT 'pending',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (requested_by_id) REFERENCES users(user_id) ON DELETE CASCADE
+);
+
+-- 8. Faculty Notifications Table (Guest Lecture Notices & Acknowledgment Tracking)
+CREATE TABLE IF NOT EXISTS notifications (
+    notif_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    message TEXT NOT NULL,
+    entry_id INT NULL,
+    proposed_day VARCHAR(20) NULL,
+    proposed_slot VARCHAR(50) NULL,
+    status VARCHAR(20) DEFAULT 'info',
+    is_read TINYINT(1) DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+);

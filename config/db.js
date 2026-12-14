@@ -1,19 +1,17 @@
-const mysql = require('mysql2');
 require('dotenv').config();
+const mysql = require('mysql2');
 
-const db = mysql.createConnection({
+const pool = mysql.createPool({
     host: process.env.DB_HOST || 'localhost',
     user: process.env.DB_USER || 'root',
-    password: process.env.DB_PASSWORD || 'your_mysql_password_here1507', // <-- Put your MySQL root password here
-    database: process.env.DB_NAME || 'university_timetable'
+    password: process.env.DB_PASSWORD || '1507',
+    database: process.env.DB_NAME || 'university_timetable',
+    port: process.env.DB_PORT || 3306,
+    allowPublicKeyRetrieval: true,
+    ssl: false,
+    waitForConnections: true,
+    connectionLimit: 10,
+    queueLimit: 0
 });
 
-db.connect((err) => {
-    if (err) {
-        console.error('❌ Database connection failed:', err.message);
-    } else {
-        console.log(' Connected to MySQL database: university_timetable');
-    }
-});
-
-module.exports = db;
+module.exports = pool;

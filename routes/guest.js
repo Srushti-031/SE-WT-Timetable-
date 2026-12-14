@@ -2,151 +2,168 @@ const express = require('express');
 const router = express.Router();
 const db = require('../config/db');
 const { requireLogin, requireRole } = require('../middleware/auth');
+const { isHalfDayViolation, parseTimeslotRange, rangesOverlap } = require('../utils/timeHelper');
 
 router.use(requireLogin);
 
-// Ensure notifications table has fields for interactive rescheduling
-db.query("ALTER TABLE notifications ADD COLUMN entry_id INT NULL", () => {});
-db.query("ALTER TABLE notifications ADD COLUMN proposed_day VARCHAR(20) NULL", () => {});
-db.query("ALTER TABLE notifications ADD COLUMN proposed_slot VARCHAR(50) NULL", () => {});
-db.query("ALTER TABLE notifications ADD COLUMN status VARCHAR(20) DEFAULT 'info'", () => {});
-
-const ALL_TIMESLOTS = [
-    "08:00 AM - 09:00 AM",
-    "09:00 AM - 10:00 AM",
-    "10:15 AM - 11:15 AM",
-    "11:15 AM - 12:15 PM",
-    "01:30 PM - 02:30 PM",
-    "02:30 PM - 03:30 PM",
-    "03:45 PM - 04:45 PM",
-    "03:45 PM - 05:00 PM"
-];
-
-// GET: Guest Lecture Booking Page (Admin only)
-router.get('/', requireRole('admin'), (req, res) => {
-    res.render('guest', {
-        user: req.session.user,
-        error: null,
-        success: null
+// GET: Guest Lecture Notification & Request Portal
+router.get('/', (req, res) => {
+    const sql = `
+        SELECT gr.*, u.name AS requested_by_name 
+        FROM guest_requests gr
+        JOIN users u ON gr.requested_by_id = u.user_id
+        ORDER BY gr.request_id DESC
+    `;
+    db.query(sql, (err, requests) => {
+        res.render('guest', {
+            user: req.session.user,
+            requests: err ? [] : (requests || []),
+            error: null,
+            success: null
+        });
     });
 });
 
-// POST: Process Guest Lecture with Interactive Reschedule Request
-router.post('/schedule', requireRole('admin'), (req, res) => {
+// POST: Faculty Submits Guest Lecture Request
+router.post('/request', (req, res) => {
     const { speaker_name, organization, topic, semester, academic_day, timeslot, room_name } = req.body;
-    const adminUserId = req.session.user.user_id;
-    const guestSubjectTitle = `[Guest Lecture] ${topic} (${speaker_name}, ${organization})`;
-    const targetSem = semester || '3rd Sem CS-AI';
-    const semPattern = targetSem.includes('3') ? '%3%' : '%5%';
+    const guestRange = parseTimeslotRange(timeslot);
 
-    // Step 1: Detect if a class occupies this slot by ROOM OR by STUDENT COHORT
-    const conflictQuery = `
+    if (isHalfDayViolation(academic_day, guestRange)) {
+        return db.query('SELECT gr.*, u.name AS requested_by_name FROM guest_requests gr JOIN users u ON gr.requested_by_id = u.user_id ORDER BY gr.request_id DESC', (e, requests) => {
+            res.render('guest', {
+                user: req.session.user,
+                requests: requests || [],
+                error: 'Saturday Half-Day Policy! Guest lectures on Saturday must end at or before 01:30 PM.',
+                success: null
+            });
+        });
+    }
+
+    const sql = `
+        INSERT INTO guest_requests (requested_by_id, speaker_name, organization, topic, semester, academic_day, timeslot, room_name)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    `;
+    db.query(sql, [req.session.user.user_id, speaker_name, organization, topic, semester, academic_day, timeslot, room_name], () => {
+        res.redirect('/guest');
+    });
+});
+
+// Notify Respective Faculty ONLY (Master Semester Timetable stays unchanged)
+function notifyFacultyForGuestSession(req, res, payload, approvedRequestId = null) {
+    const { speaker_name, organization, topic, semester, academic_day, timeslot, room_name } = payload;
+    const targetSem = semester || '3rd Sem CS-AI (Div A)';
+    const guestRange = parseTimeslotRange(timeslot);
+
+    if (isHalfDayViolation(academic_day, guestRange)) {
+        return db.query('SELECT gr.*, u.name AS requested_by_name FROM guest_requests gr JOIN users u ON gr.requested_by_id = u.user_id ORDER BY gr.request_id DESC', (e, requests) => {
+            res.render('guest', {
+                user: req.session.user,
+                requests: requests || [],
+                error: 'Saturday Half-Day Policy! Saturday sessions must end at or before 01:30 PM.',
+                success: null
+            });
+        });
+    }
+
+    const lookupSql = `
         SELECT te.*, u.name AS faculty_name 
         FROM timetable_entries te
         JOIN users u ON te.faculty_id = u.user_id
-        WHERE te.academic_day = ? 
-          AND te.timeslot = ? 
-          AND (te.room_name = ? OR te.semester = ? OR te.semester LIKE ?)
+        WHERE te.academic_day = ?
+          AND te.subject_name NOT LIKE '[Guest Lecture]%'
     `;
 
-    db.query(conflictQuery, [academic_day, timeslot, room_name, targetSem, semPattern], (err, conflicts) => {
-        if (err) {
-            console.error('Error detecting guest conflicts:', err);
-            return res.render('guest', { user: req.session.user, error: 'Database error detecting conflicts.', success: null });
-        }
+    db.query(lookupSql, [academic_day], (err, dayEntries) => {
+        if (err) return res.redirect('/guest');
 
-        // Helper to insert the guest lecture
-        const bookGuestSlot = (rescheduleNotes) => {
-            const insertGuestSql = `
-                INSERT INTO timetable_entries (academic_day, timeslot, semester, subject_name, faculty_id, room_name)
-                VALUES (?, ?, ?, ?, ?, ?)
-            `;
-            db.query(insertGuestSql, [academic_day, timeslot, targetSem, guestSubjectTitle, adminUserId, room_name], (insertErr) => {
-                if (insertErr) {
-                    console.error('Error inserting guest lecture:', insertErr);
-                    return res.render('guest', { user: req.session.user, error: 'Failed to record guest lecture.', success: null });
-                }
-                res.render('guest', {
-                    user: req.session.user,
-                    error: null,
-                    success: `Priority Guest Lecture allocated successfully! ${rescheduleNotes}`
-                });
-            });
-        };
+        // Match exact Semester + Division cohort OR overlapping room
+        const affectedClasses = (dayEntries || []).filter(entry => {
+            const entryRange = parseTimeslotRange(entry.timeslot);
+            if (!rangesOverlap(guestRange, entryRange)) return false;
 
-        // Case A: No regular class conflicts
-        if (conflicts.length === 0) {
-            return bookGuestSlot("Slot was vacant; no regular classes were displaced.");
-        }
+            const cohortMatch = entry.semester === targetSem;
+            const roomMatch = entry.room_name === room_name;
 
-        // Case B: Preemption required for conflicting regular class
-        const conflictingClass = conflicts[0];
-        const displacedFacultyId = conflictingClass.faculty_id;
-        const displacedSubject = conflictingClass.subject_name;
-        const displacedRoom = conflictingClass.room_name;
-        const displacedSem = conflictingClass.semester;
+            return cohortMatch || roomMatch;
+        });
 
-        // Step 2: Query all slots occupied on this day for instructor, cohort, and room
-        const occupiedQuery = `
-            SELECT timeslot FROM timetable_entries
-            WHERE academic_day = ?
-              AND (faculty_id = ? OR semester = ? OR semester LIKE ? OR room_name = ?)
-        `;
-
-        db.query(occupiedQuery, [academic_day, displacedFacultyId, displacedSem, semPattern, displacedRoom], (errOcc, occupiedRows) => {
-            if (errOcc) {
-                console.error('Error querying occupied slots:', errOcc);
-                return res.render('guest', { user: req.session.user, error: 'Database error searching available slots.', success: null });
-            }
-
-            const occupiedSlots = (occupiedRows || []).map(r => r.timeslot);
-            occupiedSlots.push(timeslot);
-
-            // Step 3: Find a slot where instructor, students, and venue are all free
-            const availableSlots = ALL_TIMESLOTS.filter(slot => !occupiedSlots.includes(slot));
-
-            if (availableSlots.length > 0) {
-                const proposedNewSlot = availableSlots[0];
-
-                // Temporarily place the displaced class at the proposed slot
-                const updateSql = `UPDATE timetable_entries SET timeslot = ? WHERE entry_id = ?`;
-
-                db.query(updateSql, [proposedNewSlot, conflictingClass.entry_id], (updateErr) => {
-                    if (updateErr) {
-                        console.error('Error updating tentative slot:', updateErr);
-                        return res.render('guest', { user: req.session.user, error: 'Failed to adjust schedule slot.', success: null });
-                    }
-
-                    // Dispatch an interactive reschedule prompt to the faculty member
-                    const notifMsg = `Your ${displacedSubject} lecture for ${displacedSem} on ${academic_day} was preempted by an Industry Guest Lecture by ${speaker_name} (${organization}) on '${topic}'.`;
-
-                    const notifSql = `
-                        INSERT INTO notifications (user_id, message, entry_id, proposed_day, proposed_slot, status)
-                        VALUES (?, ?, ?, ?, ?, 'pending')
-                    `;
-
-                    db.query(notifSql, [displacedFacultyId, notifMsg, conflictingClass.entry_id, academic_day, proposedNewSlot], (notifErr) => {
-                        if (notifErr) console.error('Notification dispatch warning:', notifErr.message);
-                        bookGuestSlot(`Displaced class [${displacedSubject} - ${conflictingClass.faculty_name}] has been proposed for ${proposedNewSlot} pending faculty confirmation.`);
-                    });
-                });
-            } else {
-                // No alternative slot available on that day
-                const deleteSql = `DELETE FROM timetable_entries WHERE entry_id = ?`;
-                db.query(deleteSql, [conflictingClass.entry_id], (delErr) => {
-                    if (delErr) {
-                        console.error('Error removing unschedulable class:', delErr);
-                        return res.render('guest', { user: req.session.user, error: 'Failed to update schedule.', success: null });
-                    }
-
-                    const cancelMsg = `NOTICE: Your ${displacedSubject} lecture for ${displacedSem} on ${academic_day} (${timeslot}) was CANCELLED due to an incoming Industry Guest Lecture by ${speaker_name} (${organization}) on '${topic}'. No alternative slot was available on ${academic_day}; please coordinate with the Admin to schedule a makeup class.`;
-
-                    db.query('INSERT INTO notifications (user_id, message, status) VALUES (?, ?, "info")', [displacedFacultyId, cancelMsg], () => {
-                        bookGuestSlot(`No free slot was available on ${academic_day}. Displaced class [${displacedSubject} - ${conflictingClass.faculty_name}] was cancelled and notified.`);
-                    });
-                });
+        // Deduplicate affected faculty members
+        const notifiedFacultyMap = new Map();
+        affectedClasses.forEach(cls => {
+            if (!notifiedFacultyMap.has(cls.faculty_id)) {
+                notifiedFacultyMap.set(cls.faculty_id, cls);
             }
         });
+
+        // If no regular class overlapped and a faculty member requested it, notify the requester
+        if (notifiedFacultyMap.size === 0 && payload.requested_by_id) {
+            notifiedFacultyMap.set(payload.requested_by_id, {
+                faculty_id: payload.requested_by_id,
+                faculty_name: payload.requested_by_name || 'Faculty',
+                subject_name: 'Scheduled Guest Session'
+            });
+        }
+
+        const insertNotifPromises = [];
+        const notifiedNames = [];
+
+        notifiedFacultyMap.forEach((cls, facId) => {
+            notifiedNames.push(`${cls.faculty_name} (${cls.subject_name})`);
+            const msg = `GUEST LECTURE NOTICE: Guest speaker ${speaker_name} (${organization}) has taken your ${cls.subject_name} class for ${targetSem} on ${academic_day} (${timeslot}) in ${room_name} on the topic "${topic}". (The semester timetable remains unchanged.)`;
+
+            insertNotifPromises.push(
+                db.promise().query(
+                    'INSERT INTO notifications (user_id, message, status) VALUES (?, ?, "info")',
+                    [facId, msg]
+                )
+            );
+        });
+
+        Promise.all(insertNotifPromises).then(() => {
+            if (approvedRequestId) {
+                db.query("UPDATE guest_requests SET status = 'approved' WHERE request_id = ?", [approvedRequestId]);
+            }
+
+            db.query('SELECT gr.*, u.name AS requested_by_name FROM guest_requests gr JOIN users u ON gr.requested_by_id = u.user_id ORDER BY gr.request_id DESC', (e2, requests) => {
+                const summary = notifiedNames.length > 0
+                    ? `Message sent to respective faculty: ${notifiedNames.join(', ')}. Master semester timetable was NOT altered.`
+                    : `Guest lecture logged and notification dispatched. Master semester timetable was NOT altered.`;
+
+                res.render('guest', {
+                    user: req.session.user,
+                    requests: requests || [],
+                    error: null,
+                    success: summary
+                });
+            });
+        });
+    });
+}
+
+// POST: Admin Sends Direct Guest Lecture Notice to Respective Faculty
+router.post('/schedule', requireRole('admin'), (req, res) => {
+    notifyFacultyForGuestSession(req, res, req.body, null);
+});
+
+// POST: Admin Approves Faculty Guest Request & Sends Message to Respective Faculty
+router.post('/approve/:id', requireRole('admin'), (req, res) => {
+    const sql = `
+        SELECT gr.*, u.name AS requested_by_name 
+        FROM guest_requests gr 
+        JOIN users u ON gr.requested_by_id = u.user_id 
+        WHERE gr.request_id = ?
+    `;
+    db.query(sql, [req.params.id], (err, rows) => {
+        if (err || !rows || rows.length === 0) return res.redirect('/guest');
+        notifyFacultyForGuestSession(req, res, rows[0], req.params.id);
+    });
+});
+
+// POST: Admin Rejects Faculty Guest Request
+router.post('/reject/:id', requireRole('admin'), (req, res) => {
+    db.query("UPDATE guest_requests SET status = 'rejected' WHERE request_id = ?", [req.params.id], () => {
+        res.redirect('/guest');
     });
 });
 

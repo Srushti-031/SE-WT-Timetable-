@@ -3,11 +3,58 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard</title>
+    <title>Admin Dashboard - KLE Tech CS & AI</title>
     <link rel="stylesheet" href="style.css">
     <style>
         .card-link { text-decoration: none; color: inherit; display: block; }
         .dashboard-card:hover { transform: translateY(-3px); transition: 0.2s; box-shadow: 0 4px 15px rgba(0,0,0,0.1); cursor: pointer; }
+
+        /* Separate Module Boxes on Dashboard */
+        .module-section-box {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 24px 28px;
+            margin-bottom: 28px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+        }
+        .module-section-box.special-events-box {
+            background: #f8fafc;
+            border: 1.5px solid #cbd5e1;
+            border-top: 5px solid #1e3a8a;
+        }
+        .section-box-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .section-box-header h2 {
+            font-size: 18px;
+            color: #a7192d;
+            margin: 0;
+        }
+        .special-events-box .section-box-header h2 {
+            color: #1e3a8a;
+        }
+        .section-tag {
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 4px 10px;
+            border-radius: 12px;
+            background: #fdf2f4;
+            color: #a7192d;
+        }
+        .special-events-box .section-tag {
+            background: #dbeafe;
+            color: #1e40af;
+        }
     </style>
 </head>
 <body class="dashboard-body">
@@ -19,45 +66,69 @@
 
     <main class="dashboard-content">
         <h1 id="welcomeMessage">Welcome!</h1>
-        <p>Manage academic resources and university scheduling.</p>
+        <p>Manage fixed semester timetables, department resources, and special auditorium/guest events.</p>
 
-        <section class="dashboard-grid">
-            <a href="/timetable" class="card-link">
-                <div class="dashboard-card">
-                    <h3>Timetable Management </h3>
-                    <p>Create and manage clash-free academic timetables.</p>
-                </div>
-            </a>
-
-            <a href="/bookings" class="card-link">
-                <div class="dashboard-card">
-                    <h3>Auditorium Booking </h3>
-                    <p>Manage reservations and prevent double-booking.</p>
-                </div>
-            </a>
-
-            <a href="/preferences" class="card-link">
-                <div class="dashboard-card">
-                    <h3>Faculty Preferences </h3>
-                    <p>Review submitted timing preferences and venue selections.</p>
-                </div>
-            </a>
-
-            <div class="dashboard-card" style="opacity: 0.7;">
-                <h3>Classroom Management</h3>
-                <p>Allocated venues: LHC 107 (Classroom) and Lab 6 (Lab).</p>
+        <!-- BOX 1: ACADEMIC TIMETABLE & CURRICULUM MANAGEMENT -->
+        <div class="module-section-box">
+            <div class="section-box-header">
+                <h2>📅 Academic Timetable &amp; Department Resources</h2>
+                <span class="section-tag">Fixed Semester Schedule</span>
             </div>
 
-            <div class="dashboard-card" style="opacity: 0.7;">
-                <h3>Course Management</h3>
-                <p>Configured: OSPP, DAA, SE, DMS, DBMS, WT.</p>
+            <section class="dashboard-grid">
+                <a href="/timetable" class="card-link">
+                    <div class="dashboard-card" style="border-left: 4px solid #a7192d;">
+                        <h3>⚡ Auto-Timetable Generator</h3>
+                        <p>One-click clash-free timetable creation with 2-hr &amp; 3-hr lab durations, Saturday half-day, and publish review.</p>
+                    </div>
+                </a>
+
+                <a href="/preferences" class="card-link">
+                    <div class="dashboard-card" style="border-left: 4px solid #d97706;">
+                        <h3>Faculty Preferences</h3>
+                        <p>Review submitted timing preferences and venue selections.</p>
+                    </div>
+                </a>
+
+                <a href="/resources#courses" class="card-link">
+                    <div class="dashboard-card" style="border-left: 4px solid #7c3aed;">
+                        <h3>Course Credits (T-L-S) &amp; Lab Duration</h3>
+                        <p>Set Theory classes, Lab sessions, Self-Study credits, and 2-hr / 3-hr lab durations.</p>
+                    </div>
+                </a>
+
+                <a href="/resources#rooms" class="card-link">
+                    <div class="dashboard-card" style="border-left: 4px solid #0284c7;">
+                        <h3>Classroom &amp; Lab Inventory</h3>
+                        <p>Manage LHC 107, LHC 201, Lab 6, and seating capacities.</p>
+                    </div>
+                </a>
+            </section>
+        </div>
+
+        <!-- BOX 2: SEPARATE BOX FOR AUDITORIUM BOOKING & GUEST LECTURES -->
+        <div class="module-section-box special-events-box">
+            <div class="section-box-header">
+                <h2>🏛️ Auditorium Booking &amp; Guest Faculty Events</h2>
+                <span class="section-tag">Separate Event &amp; Notification Module</span>
             </div>
 
-            <div class="dashboard-card" style="opacity: 0.7;">
-                <h3>Dynamic Rescheduling</h3>
-                <p>Manage timetable changes and scheduling conflicts.</p>
-            </div>
-        </section>
+            <section class="dashboard-grid">
+                <a href="/bookings" class="card-link">
+                    <div class="dashboard-card" style="border-left: 4px solid #15803d;">
+                        <h3>Auditorium Booking (MAIN-AUD)</h3>
+                        <p>Manage MAIN-AUD reservations by date and timeslot with double-booking protection.</p>
+                    </div>
+                </a>
+
+                <a href="/guest" class="card-link">
+                    <div class="dashboard-card" style="border-left: 4px solid #2563eb;">
+                        <h3>Guest Faculty &amp; Special Lectures</h3>
+                        <p>Approve faculty guest lecture requests and notify the respective faculty without altering the semester timetable.</p>
+                    </div>
+                </a>
+            </section>
+        </div>
     </main>
 
     <div id="dashboardPage" data-role="admin"></div>

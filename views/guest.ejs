@@ -3,34 +3,36 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Schedule Guest / Industry Expert Lecture</title>
+    <title>Guest & Industry Expert Lecture Notification Portal</title>
     <link rel="stylesheet" href="/style.css">
     <style>
-        .container { max-width: 950px; margin: 30px auto; padding: 0 20px; }
+        .container { max-width: 980px; margin: 30px auto; padding: 0 20px; }
         .nav-bar { display: flex; justify-content: space-between; align-items: center; background: white; padding: 14px 20px; border-radius: 8px; margin-bottom: 24px; border: 1px solid #eee; }
         .nav-bar a { color: #a7192d; text-decoration: none; font-weight: bold; margin-right: 15px; }
-        .nav-bar a:hover { text-decoration: underline; }
-        .feature-card { background: white; padding: 30px; border-radius: 10px; border: 1px solid #eee; box-shadow: 0 4px 15px rgba(0,0,0,0.03); }
+        .feature-card { background: white; padding: 30px; border-radius: 10px; border: 1px solid #eee; box-shadow: 0 4px 15px rgba(0,0,0,0.03); margin-bottom: 24px; }
         .priority-banner { background: #eff6ff; border-left: 5px solid #2563eb; padding: 14px 18px; border-radius: 4px; margin-bottom: 20px; font-size: 14px; color: #1e3a8a; line-height: 1.5; }
-        form { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 15px; }
-        select, input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; outline: none; }
-        select:focus, input:focus { border-color: #a7192d; }
+        form.guest-form { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 15px; }
+        select, input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; }
         .btn-submit { grid-column: span 2; padding: 13px; font-size: 15px; background: #2563eb; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
-        .btn-submit:hover { background: #1d4ed8; }
-        .error { color: #d93025; background: #fce8e6; padding: 12px; border-radius: 6px; font-weight: bold; margin-bottom: 15px; grid-column: span 2; }
-        .success { color: #188038; background: #e6f4ea; padding: 12px; border-radius: 6px; font-weight: bold; margin-bottom: 15px; grid-column: span 2; }
+        .error { color: #d93025; background: #fce8e6; padding: 12px; border-radius: 6px; font-weight: bold; margin-bottom: 15px; }
+        .success { color: #188038; background: #e6f4ea; padding: 12px; border-radius: 6px; font-weight: bold; margin-bottom: 15px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid #eee; padding: 11px; text-align: left; font-size: 13px; }
+        th { background: #fdf2f4; color: #a7192d; }
+        .btn-sm-ok { background: #15803d; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: bold; width: auto; }
+        .btn-sm-no { background: #dc2626; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: bold; width: auto; }
     </style>
 </head>
 <body class="dashboard-body">
     <header class="dashboard-header">
         <h2>KLE TECH | Guest Faculty Portal</h2>
-        <span style="font-size: 14px;">Logged in as: <strong><%= user.name %></strong> (Admin)</span>
+        <span style="font-size: 14px;">Logged in as: <strong><%= user.name %></strong> (<%= user.role %>)</span>
     </header>
 
     <div class="container">
         <div class="nav-bar">
             <div>
-                <a href="/admin-dashboard.html">&larr; Return to Dashboard</a>
+                <a href="<%= user.role === 'admin' ? '/admin-dashboard.html' : '/faculty-dashboard.html' %>">&larr; Return to Dashboard</a>
                 <a href="/timetable">Master Timetable</a>
                 <a href="/preferences">Preferences</a>
                 <a href="/bookings">Auditorium</a>
@@ -38,16 +40,16 @@
         </div>
 
         <div class="feature-card">
-            <h2>Priority Guest Faculty & Industrialist Scheduler</h2>
+            <h2><%= user.role === 'admin' ? 'Guest Faculty Notification & Approval' : 'Request a Guest Faculty / Special Lecture' %></h2>
             
             <div class="priority-banner">
-                <strong>Priority Preemption Active:</strong> Guest lectures take precedence over standard academic sessions. If a regular class occupies the selected room or timeslot, the system will automatically relocate that class to an available free slot on the same day and notify the faculty member.
+                <strong>Fixed Semester Timetable Policy:</strong> The academic timetable is fixed for the entire semester and will <strong>not</strong> be modified. When a guest lecture is scheduled or approved, an official message is sent directly to the respective faculty member informing them that the guest speaker has taken their class.
             </div>
 
             <% if (error) { %><p class="error"><%= error %></p><% } %>
             <% if (success) { %><p class="success"><%= success %></p><% } %>
 
-            <form action="/guest/schedule" method="POST">
+            <form action="<%= user.role === 'admin' ? '/guest/schedule' : '/guest/request' %>" method="POST" class="guest-form">
                 <div>
                     <label style="font-weight: bold; font-size: 13px;">Guest Speaker / Industrialist Name</label>
                     <input type="text" name="speaker_name" placeholder="e.g. Dr. Rajesh Rao" required>
@@ -66,34 +68,36 @@
                 <div>
                     <label style="font-weight: bold; font-size: 13px;">Target Cohort / Semester</label>
                     <select name="semester" required>
-                        <option value="3rd Sem CS-AI">3rd Sem CS-AI</option>
-                        <option value="5th Sem CS-AI">5th Sem CS-AI</option>
-                    </select>
+    <option value="3rd Sem CS-AI (Div A)">3rd Sem CS-AI (Div A)</option>
+    <option value="3rd Sem CS-AI (Div B)">3rd Sem CS-AI (Div B)</option>
+    <option value="5th Sem CS-AI (Div A)">5th Sem CS-AI (Div A)</option>
+    <option value="5th Sem CS-AI (Div B)">5th Sem CS-AI (Div B)</option>
+</select>
                 </div>
 
                 <div>
-                    <label style="font-weight: bold; font-size: 13px;">Academic Day</label>
-                    <select name="academic_day" required>
+                    <label style="font-weight: bold; font-size: 13px;">Academic Day (Saturday = Half Day up to 01:30 PM)</label>
+                    <select name="academic_day" id="guestDayDropdown" required>
                         <option value="Monday">Monday</option>
                         <option value="Tuesday">Tuesday</option>
                         <option value="Wednesday">Wednesday</option>
                         <option value="Thursday">Thursday</option>
                         <option value="Friday">Friday</option>
-                        <option value="Saturday">Saturday</option>
+                        <option value="Saturday">Saturday (Half Day: Up to 01:30 PM)</option>
                     </select>
                 </div>
 
                 <div>
-                    <label style="font-weight: bold; font-size: 13px;">Preferred Timeslot</label>
-                    <select name="timeslot" required>
+                    <label style="font-weight: bold; font-size: 13px;">Timeslot</label>
+                    <select name="timeslot" id="guestSlotDropdown" required>
                         <option value="08:00 AM - 09:00 AM">08:00 AM - 09:00 AM</option>
                         <option value="09:00 AM - 10:00 AM">09:00 AM - 10:00 AM</option>
                         <option value="10:15 AM - 11:15 AM">10:15 AM - 11:15 AM</option>
                         <option value="11:15 AM - 12:15 PM">11:15 AM - 12:15 PM</option>
-                        <option value="01:30 PM - 02:30 PM">01:30 PM - 02:30 PM</option>
-                        <option value="02:30 PM - 03:30 PM">02:30 PM - 03:30 PM</option>
-                        <option value="03:45 PM - 04:45 PM">03:45 PM - 04:45 PM</option>
-                        <option value="03:45 PM - 05:00 PM">03:45 PM - 05:00 PM</option>
+                        <option value="12:30 PM - 01:30 PM" class="sat-only-opt" disabled>12:30 PM - 01:30 PM (Saturday Only)</option>
+                        <option value="01:30 PM - 02:30 PM" class="afternoon-opt">01:30 PM - 02:30 PM</option>
+                        <option value="02:30 PM - 03:30 PM" class="afternoon-opt">02:30 PM - 03:30 PM</option>
+                        <option value="03:45 PM - 04:45 PM" class="afternoon-opt">03:45 PM - 04:45 PM</option>
                     </select>
                 </div>
 
@@ -102,12 +106,74 @@
                     <select name="room_name" required>
                         <option value="LHC 107 (Classroom)">LHC 107 (Classroom)</option>
                         <option value="Lab 6 (Lab)">Lab 6 (Lab)</option>
+                        <option value="MAIN-AUD">MAIN-AUD (Main Auditorium)</option>
                     </select>
                 </div>
 
-                <button type="submit" class="btn-submit">Preempt & Schedule Guest Lecture</button>
+                <button type="submit" class="btn-submit">
+                    <%= user.role === 'admin' ? 'Send Guest Lecture Notice to Respective Faculty' : 'Submit Guest Lecture Request to Admin' %>
+                </button>
             </form>
         </div>
+
+        <!-- SUBMITTED GUEST REQUESTS LOG -->
+        <div class="feature-card">
+            <h3>Guest Lecture Requests & Faculty Notifications Log</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Requested By</th>
+                        <th>Speaker & Org</th>
+                        <th>Topic</th>
+                        <th>Cohort & Slot</th>
+                        <th>Status / Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if (requests.length === 0) { %>
+                        <tr><td colspan="5" style="text-align: center; color: #777;">No guest requests submitted yet.</td></tr>
+                    <% } %>
+                    <% requests.forEach(r => { %>
+                        <tr>
+                            <td><%= r.requested_by_name %></td>
+                            <td><strong><%= r.speaker_name %></strong><br><span style="font-size: 11px; color: #666;"><%= r.organization %></span></td>
+                            <td><%= r.topic %></td>
+                            <td><%= r.semester %><br><span style="font-size: 11px;"><%= r.academic_day %> | <%= r.timeslot %></span></td>
+                            <td>
+                                <% if (user.role === 'admin' && r.status === 'pending') { %>
+                                    <form action="/guest/approve/<%= r.request_id %>" method="POST" style="display: inline;">
+                                        <button type="submit" class="btn-sm-ok">Approve & Notify Faculty</button>
+                                    </form>
+                                    <form action="/guest/reject/<%= r.request_id %>" method="POST" style="display: inline;">
+                                        <button type="submit" class="btn-sm-no">Reject</button>
+                                    </form>
+                                <% } else { %>
+                                    <strong style="text-transform: uppercase; font-size: 12px;"><%= r.status === 'approved' ? 'APPROVED (FACULTY NOTIFIED)' : r.status %></strong>
+                                <% } %>
+                            </td>
+                        </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
     </div>
+
+    <script>
+        const gDay = document.getElementById('guestDayDropdown');
+        const gSlot = document.getElementById('guestSlotDropdown');
+        if (gDay && gSlot) {
+            gDay.addEventListener('change', function() {
+                const isSat = this.value === 'Saturday';
+                gSlot.querySelectorAll('.afternoon-opt').forEach(opt => {
+                    opt.disabled = isSat;
+                    if (isSat && opt.selected) gSlot.selectedIndex = 0;
+                });
+                gSlot.querySelectorAll('.sat-only-opt').forEach(opt => {
+                    opt.disabled = !isSat;
+                    if (!isSat && opt.selected) gSlot.selectedIndex = 0;
+                });
+            });
+        }
+    </script>
 </body>
 </html>
