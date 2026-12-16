@@ -18,7 +18,7 @@ function isValidCourseCode(val) {
     return typeof val === 'string' && COURSE_CODE_REGEX.test(val.trim());
 }
 
-// GET: Course (Theory / Lab / Self-Study) & Room Inventory Management
+// GET: Course (Lecture / Tutorial / Practical / Self-Study) & Room Inventory
 router.get('/', (req, res) => {
     const error = req.query.error || null;
     const success = req.query.success || null;
@@ -57,16 +57,16 @@ router.get('/', (req, res) => {
     });
 });
 
-// POST: Add New Course with Theory, Lab, and Self-Study Inputs
+// POST: Add New Course with L - T - P - S Inputs
 router.post('/courses', (req, res) => {
     const {
         course_code,
         course_name,
         semester,
-        theory_sessions,
-        lab_sessions,
+        lecture_sessions,
+        tutorial_sessions,
+        practical_sessions,
         self_study_credits,
-        lab_duration_hours,
         faculty_id
     } = req.body;
 
@@ -78,23 +78,28 @@ router.post('/courses', (req, res) => {
         return res.redirect('/resources?error=' + encodeURIComponent('Invalid Course Name! Enter a valid course title containing letters (numbers-only input is not allowed).'));
     }
 
-    const theoryCount = Math.min(Math.max(parseInt(theory_sessions, 10) || 0, 0), 6);
-    const labCount = Math.min(Math.max(parseInt(lab_sessions, 10) || 0, 0), 4);
+    const lectureCount = Math.min(Math.max(parseInt(lecture_sessions, 10) || 0, 0), 6);
+    const tutorialCount = Math.min(Math.max(parseInt(tutorial_sessions, 10) || 0, 0), 4);
+    const practicalCount = Math.min(Math.max(parseInt(practical_sessions, 10) || 0, 0), 4);
     const selfStudyCount = Math.min(Math.max(parseInt(self_study_credits, 10) || 0, 0), 4);
-    const labDur = Math.min(Math.max(parseInt(lab_duration_hours, 10) || 2, 1), 3);
 
-    const legacyType = labCount > 0 && theoryCount === 0 ? 'Lab' : 'Theory';
-    const legacyDuration = labCount > 0 && theoryCount === 0 ? labDur : 1;
-    const legacySessions = theoryCount + labCount;
-    const legacyRoomType = labCount > 0 && theoryCount === 0 ? 'Lab' : 'Classroom';
+    // Default practical duration: 3 hrs for WT (26ECAC207) / ML (26ECAC302), 2 hrs for other labs
+    const upperCode = course_code.trim().toUpperCase();
+    const upperName = course_name.trim().toUpperCase();
+    const defaultLabDur = (upperCode.includes('207') || upperCode.includes('302') || upperName.includes('WEB TECH') || upperName.includes('MACHINE LEARNING')) ? 3 : 2;
+
+    const legacyType = practicalCount > 0 && lectureCount === 0 && tutorialCount === 0 ? 'Lab' : 'Theory';
+    const legacyDuration = legacyType === 'Lab' ? defaultLabDur : 1;
+    const legacySessions = lectureCount + tutorialCount + practicalCount;
+    const legacyRoomType = legacyType === 'Lab' ? 'Lab' : 'Classroom';
 
     const sql = `
         INSERT INTO courses (
             course_code, course_name, semester, course_type, duration_hours, sessions_per_week,
-            theory_sessions, lab_sessions, self_study_credits, lab_duration_hours,
+            theory_sessions, tutorial_sessions, lab_sessions, self_study_credits, lab_duration_hours,
             faculty_id, required_room_type
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `;
 
     db.query(
@@ -106,10 +111,11 @@ router.post('/courses', (req, res) => {
             legacyType,
             legacyDuration,
             legacySessions,
-            theoryCount,
-            labCount,
+            lectureCount,
+            tutorialCount,
+            practicalCount,
             selfStudyCount,
-            labDur,
+            defaultLabDur,
             faculty_id,
             legacyRoomType
         ],
@@ -118,32 +124,32 @@ router.post('/courses', (req, res) => {
                 console.error('Error adding course:', err);
                 return res.redirect('/resources?error=' + encodeURIComponent('Failed to add course: ' + err.message));
             }
-            res.redirect('/resources?success=' + encodeURIComponent(`Course "${course_name.trim()}" added successfully.`));
+            res.redirect('/resources?success=' + encodeURIComponent(`Course "${course_name.trim()}" (${lectureCount}-${tutorialCount}-${practicalCount}-${selfStudyCount}) added successfully.`));
         }
     );
 });
 
-// POST: Update Theory, Lab, Self-Study & Lab Duration for an Existing Course
+// POST: Update L - T - P - S Distribution for an Existing Course
 router.post('/courses/update/:id', (req, res) => {
     const courseId = req.params.id;
-    const { theory_sessions, lab_sessions, self_study_credits, lab_duration_hours } = req.body;
+    const { lecture_sessions, tutorial_sessions, practical_sessions, self_study_credits } = req.body;
 
-    const theoryCount = Math.min(Math.max(parseInt(theory_sessions, 10) || 0, 0), 6);
-    const labCount = Math.min(Math.max(parseInt(lab_sessions, 10) || 0, 0), 4);
+    const lectureCount = Math.min(Math.max(parseInt(lecture_sessions, 10) || 0, 0), 6);
+    const tutorialCount = Math.min(Math.max(parseInt(tutorial_sessions, 10) || 0, 0), 4);
+    const practicalCount = Math.min(Math.max(parseInt(practical_sessions, 10) || 0, 0), 4);
     const selfStudyCount = Math.min(Math.max(parseInt(self_study_credits, 10) || 0, 0), 4);
-    const labDur = Math.min(Math.max(parseInt(lab_duration_hours, 10) || 2, 1), 3);
 
     const sql = `
         UPDATE courses 
-        SET theory_sessions = ?, lab_sessions = ?, self_study_credits = ?, lab_duration_hours = ?, sessions_per_week = ?
+        SET theory_sessions = ?, tutorial_sessions = ?, lab_sessions = ?, self_study_credits = ?, sessions_per_week = ?
         WHERE course_id = ?
     `;
-    db.query(sql, [theoryCount, labCount, selfStudyCount, labDur, theoryCount + labCount, courseId], (err) => {
+    db.query(sql, [lectureCount, tutorialCount, practicalCount, selfStudyCount, lectureCount + tutorialCount + practicalCount, courseId], (err) => {
         if (err) {
-            console.error('Error updating course credits:', err);
-            return res.redirect('/resources?error=' + encodeURIComponent('Failed to update course credits.'));
+            console.error('Error updating course L-T-P-S:', err);
+            return res.redirect('/resources?error=' + encodeURIComponent('Failed to update course L-T-P-S credits.'));
         }
-        res.redirect('/resources?success=' + encodeURIComponent('Course credits updated successfully.'));
+        res.redirect('/resources?success=' + encodeURIComponent('Course L-T-P-S credits updated successfully.'));
     });
 });
 

@@ -35,7 +35,7 @@ CREATE TABLE IF NOT EXISTS auditorium_bookings (
     UNIQUE KEY uq_auditorium_slot (room_id, booking_date, timeslot)
 );
 
--- 4. Courses & T-L-S Credit Distribution Table (Div A & Div B, 3rd & 5th Sem)
+-- 4. Courses & L-T-P-S Credit Distribution Table (Div A & Div B, 3rd & 5th Sem)
 CREATE TABLE IF NOT EXISTS courses (
     course_id INT AUTO_INCREMENT PRIMARY KEY,
     course_code VARCHAR(30) NOT NULL,
@@ -45,6 +45,7 @@ CREATE TABLE IF NOT EXISTS courses (
     duration_hours INT NOT NULL DEFAULT 1,
     sessions_per_week INT NOT NULL DEFAULT 2,
     theory_sessions INT NOT NULL DEFAULT 3,
+    tutorial_sessions INT NOT NULL DEFAULT 0,
     lab_sessions INT NOT NULL DEFAULT 0,
     self_study_credits INT NOT NULL DEFAULT 0,
     lab_duration_hours INT NOT NULL DEFAULT 2,

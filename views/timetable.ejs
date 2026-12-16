@@ -285,7 +285,7 @@
             font-weight: bold;
         }
 
-        /* Live T-L-S Fulfillment & Faculty Workload Bar */
+        /* Live L-T-P-S Fulfillment & Faculty Workload Bar */
         .tls-summary-panel {
             background: #f8fafc;
             border: 1px solid #cbd5e1;
@@ -344,7 +344,7 @@
                 <a href="/preferences">Preferences</a>
                 <a href="/bookings">Auditorium</a>
                 <a href="/guest">Guest Faculty</a>
-                <% if (user.role === 'admin') { %><a href="/resources">Courses (T-L-S) &amp; Rooms</a><% } %>
+                <% if (user.role === 'admin') { %><a href="/resources">Courses (L-T-P-S) &amp; Rooms</a><% } %>
             </div>
             <button type="button" class="btn-print" onclick="window.print()">🖨️ Print All Timetable Sheets</button>
         </div>
@@ -369,7 +369,7 @@
         <% if (error) { %><p class="error no-print"><%= error %></p><% } %>
         <% if (success) { %><p class="success no-print"><%= success %></p><% } %>
 
-        <!-- FIND FREE CLASSROOM / LAB QUICK LOOKUP (SRS FR-5) -->
+        <!-- FIND FREE CLASSROOM / LAB QUICK LOOKUP -->
         <div class="room-finder-card no-print">
             <h3 style="margin: 0; color: #0369a1; font-size: 16px;">🔍 Find Free Classroom / Lab (Across Div A, Div B, 3rd &amp; 5th Sem)</h3>
             <p style="margin: 4px 0 0 0; font-size: 12.5px; color: #555;">Select a day and timeslot to see which rooms and laboratories are vacant for extra or remedial classes.</p>
@@ -439,9 +439,9 @@
                     <div>
                         <h4 style="margin: 0; color: #a7192d; font-size: 15px;">Step 1: Select Semester &amp; Division (Div A: A1/A2 | Div B: B1/B2)</h4>
                         <p style="margin: 4px 0 8px 0; font-size: 12px; color: #555;">
-                            • <strong>SE Lab:</strong> Both batches together at the same time &nbsp;|&nbsp;
-                            • <strong>WT Lab:</strong> Separate days per batch &nbsp;|&nbsp;
-                            • <strong>DMS &amp; other labs:</strong> Parallel pairs
+                            • <strong>SE Practical:</strong> Both batches together at the same time &nbsp;|&nbsp;
+                            • <strong>WT Practical:</strong> Separate days per batch &nbsp;|&nbsp;
+                            • <strong>DMS &amp; other practicals:</strong> Parallel pairs
                         </p>
                         <div class="sem-pill-group">
                             <button type="button" class="sem-pill active" id="btnSem3A" onclick="setOperatingCohort('3rd Sem CS-AI (Div A)')">
@@ -512,14 +512,14 @@
                     <div>
                         <label style="font-weight: bold; font-size: 12px;">Target Batch</label>
                         <select name="batch" id="batchDropdown" required>
-                            <option value="ALL">ALL (Both Batches — Theory / SE Lab)</option>
-                            <option value="A1">Batch A1 (Lab)</option>
-                            <option value="A2">Batch A2 (Lab)</option>
+                            <option value="ALL">ALL (Both Batches — Lecture / Tutorial / SE Practical)</option>
+                            <option value="A1">Batch A1 (Practical)</option>
+                            <option value="A2">Batch A2 (Practical)</option>
                         </select>
                     </div>
 
                     <div style="grid-column: span 2;">
-                        <label style="font-weight: bold; font-size: 12px;">Course / Lab Subject</label>
+                        <label style="font-weight: bold; font-size: 12px;">Course / Tutorial / Practical Subject</label>
                         <select name="subject_name" id="subjectDropdown" required></select>
                     </div>
 
@@ -575,7 +575,6 @@
                     if (batchTag) {
                         return `${shortSub}(${initials})${batchTag} ${roomShort}`;
                     }
-                    // Combined lab for both batches at the same time (e.g. SE LAB)
                     const bothLabel = String(entry.semester || '').includes('Div B') ? 'B1 & B2' : 'A1 & A2';
                     return `${shortSub}(${initials}) (${bothLabel}) ${roomShort}`;
                 }
@@ -782,7 +781,7 @@
                         </tbody>
                     </table>
 
-                    <!-- BOTTOM COURSE, CREDITS (T-L-S) & FACULTY LEGEND TABLE -->
+                    <!-- BOTTOM COURSE, CREDITS (L-T-P-S) & FACULTY LEGEND TABLE -->
                     <%
                         const half = Math.ceil(semBlock.courses.length / 2);
                         const leftCourses = semBlock.courses.slice(0, half);
@@ -795,11 +794,11 @@
                                 <tr>
                                     <th style="width: 21%;">Course</th>
                                     <th style="width: 8%;">Code</th>
-                                    <th style="width: 7%;">T-L-S</th>
+                                    <th style="width: 7%;">L-T-P-S</th>
                                     <th style="width: 14%;">Name of the Faculty</th>
                                     <th style="width: 21%;">Course</th>
                                     <th style="width: 8%;">Code</th>
-                                    <th style="width: 7%;">T-L-S</th>
+                                    <th style="width: 7%;">L-T-P-S</th>
                                     <th style="width: 14%;">Name of the Faculty</th>
                                 </tr>
                             </thead>
@@ -809,11 +808,11 @@
                                     <tr>
                                         <td><%= lc ? lc.course_name.replace(/\s*\([^)]+\)/, '') : '' %></td>
                                         <td><strong><%= lc ? lc.course_code : '' %></strong></td>
-                                        <td><%= lc ? `${lc.theory_sessions ?? 3}-${lc.lab_sessions ?? 0}-${lc.self_study_credits ?? 0}` : '' %></td>
+                                        <td><%= lc ? `${lc.theory_sessions ?? 3}-${lc.tutorial_sessions ?? 0}-${lc.lab_sessions ?? 0}-${lc.self_study_credits ?? 0}` : '' %></td>
                                         <td><%= lc ? lc.faculty_name : '' %></td>
                                         <td><%= rc ? rc.course_name.replace(/\s*\([^)]+\)/, '') : '' %></td>
                                         <td><strong><%= rc ? rc.course_code : '' %></strong></td>
-                                        <td><%= rc ? `${rc.theory_sessions ?? 3}-${rc.lab_sessions ?? 0}-${rc.self_study_credits ?? 0}` : '' %></td>
+                                        <td><%= rc ? `${rc.theory_sessions ?? 3}-${rc.tutorial_sessions ?? 0}-${rc.lab_sessions ?? 0}-${rc.self_study_credits ?? 0}` : '' %></td>
                                         <td><%= rc ? rc.faculty_name : '' %></td>
                                     </tr>
                                 <% } %>
@@ -821,7 +820,7 @@
                         </table>
                     <% } %>
 
-                    <!-- LIVE T-L-S FULFILLMENT & FACULTY WORKLOAD VERIFICATION BAR -->
+                    <!-- LIVE L-T-P-S FULFILLMENT & FACULTY WORKLOAD VERIFICATION BAR -->
                     <% if (semBlock.courses.length > 0 && semBlock.entries.length > 0) { %>
                         <%
                             const facHoursMap = {};
@@ -831,27 +830,32 @@
                             });
                         %>
                         <div class="tls-summary-panel no-print">
-                            <h4>📊 T-L-S Credit Fulfillment &amp; Weekly Faculty Workload (<%= semBlock.key %>)</h4>
+                            <h4>📊 L-T-P-S Credit Fulfillment &amp; Weekly Faculty Workload (<%= semBlock.key %>)</h4>
                             <div class="tls-chips">
                                 <% semBlock.courses.forEach(c => { %>
                                     <%
                                         const codeMatch = (c.course_name || '').match(/\(([^)]+)\)/);
                                         const shortCode = codeMatch ? codeMatch[1].toUpperCase() : c.course_code.toUpperCase();
-                                        const actualTheory = semBlock.entries.filter(e =>
+                                        const actualLecture = semBlock.entries.filter(e =>
                                             (e.duration_hours || 1) === 1 &&
                                             (e.subject_name || '').toUpperCase().includes(`(${shortCode})`)
                                         ).length;
-                                        const actualLabB1 = semBlock.entries.filter(e =>
+                                        const actualTutorial = semBlock.entries.filter(e =>
+                                            (e.duration_hours || 1) === 1 &&
+                                            (e.subject_name || '').toUpperCase().includes(`(${shortCode} TUT)`)
+                                        ).length;
+                                        const actualPractical = semBlock.entries.filter(e =>
                                             (e.duration_hours || 1) > 1 &&
                                             (e.subject_name || '').toUpperCase().includes(`${shortCode} LAB`) &&
                                             (e.batch === semBlock.batches[0] || e.batch === 'ALL')
                                         ).length;
-                                        const reqT = c.theory_sessions ?? 3;
-                                        const reqL = c.lab_sessions ?? 0;
-                                        const ok = (actualTheory === reqT && actualLabB1 === reqL);
+                                        const reqL = c.theory_sessions ?? 3;
+                                        const reqT = c.tutorial_sessions ?? 0;
+                                        const reqP = c.lab_sessions ?? 0;
+                                        const ok = (actualLecture === reqL && actualTutorial === reqT && actualPractical === reqP);
                                     %>
                                     <span class="<%= ok ? 'tls-chip-ok' : 'tls-chip-warn' %>">
-                                        <%= ok ? '✓' : '•' %> <%= shortCode %>: <%= actualTheory %>/<%= reqT %> Theory, <%= actualLabB1 %>/<%= reqL %> Lab (SS: <%= c.self_study_credits ?? 0 %>)
+                                        <%= ok ? '✓' : '•' %> <%= shortCode %>: <%= actualLecture %>/<%= reqL %> L, <%= actualTutorial %>/<%= reqT %> T, <%= actualPractical %>/<%= reqP %> P (S: <%= c.self_study_credits ?? 0 %>)
                                     </span>
                                 <% }) %>
                             </div>
@@ -1066,8 +1070,18 @@
 
                 if ((c.theory_sessions ?? 3) > 0) {
                     items.push({
-                        label: `${baseName} (${shortCode}) — Theory [1 hr, Batch ALL]`,
+                        label: `${baseName} (${shortCode}) — Lecture [1 hr, Batch ALL]`,
                         value: `${baseName} (${shortCode})`,
+                        duration: 1,
+                        batch: 'ALL',
+                        faculty: c.faculty_name || '',
+                        roomType: 'Classroom'
+                    });
+                }
+                if ((c.tutorial_sessions ?? 0) > 0) {
+                    items.push({
+                        label: `${baseName} Tut (${shortCode} TUT) — Tutorial [1 hr, Batch ALL]`,
+                        value: `${baseName} Tut (${shortCode} TUT)`,
                         duration: 1,
                         batch: 'ALL',
                         faculty: c.faculty_name || '',
@@ -1079,8 +1093,8 @@
                     const isSeLab = shortCode === 'SE' || c.course_code.toUpperCase().includes('206');
                     items.push({
                         label: isSeLab
-                            ? `${baseName} Lab (${shortCode} LAB) — Lab [${lDur} hrs, Both Batches ${b1} & ${b2}]`
-                            : `${baseName} Lab (${shortCode} LAB) — Lab [${lDur} hrs, Batch ${b1}/${b2}]`,
+                            ? `${baseName} Lab (${shortCode} LAB) — Practical [${lDur} hrs, Both Batches ${b1} & ${b2}]`
+                            : `${baseName} Lab (${shortCode} LAB) — Practical [${lDur} hrs, Batch ${b1}/${b2}]`,
                         value: `${baseName} Lab (${shortCode} LAB)`,
                         duration: lDur,
                         batch: isSeLab ? 'ALL' : b1,
@@ -1124,13 +1138,13 @@
                 const b1 = isDivB ? 'B1' : 'A1';
                 const b2 = isDivB ? 'B2' : 'A2';
                 batchDropdown.innerHTML = `
-                    <option value="ALL">ALL (Both Batches — Theory / SE Lab)</option>
-                    <option value="${b1}">Batch ${b1} (Lab)</option>
-                    <option value="${b2}">Batch ${b2} (Lab)</option>
+                    <option value="ALL">ALL (Both Batches — Lecture / Tutorial / SE Practical)</option>
+                    <option value="${b1}">Batch ${b1} (Practical)</option>
+                    <option value="${b2}">Batch ${b2} (Practical)</option>
                 `;
             }
 
-            dropdown.innerHTML = '<option value="">-- Select Theory or Lab Session for ' + cohort + ' --</option>';
+            dropdown.innerHTML = '<option value="">-- Select Lecture, Tutorial, or Practical for ' + cohort + ' --</option>';
             buildDropdownItemsForCohort(cohort).forEach(item => {
                 const opt = document.createElement('option');
                 opt.value = item.value;
@@ -1210,7 +1224,7 @@
             if (str1 === str2) return true;
             const extractCode = (str) => {
                 const match = str.match(/\(([^)]+)\)/);
-                return match ? match[1].replace('lab', '').trim().toLowerCase() : str;
+                return match ? match[1].replace('lab', '').replace('tut', '').trim().toLowerCase() : str;
             };
             const code1 = extractCode(str1);
             const code2 = extractCode(str2);

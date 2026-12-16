@@ -128,18 +128,17 @@ function formatCourseLabels(course) {
 
     return {
         theoryLabel: `${baseName} (${shortCode})`,
+        tutorialLabel: `${baseName} Tut (${shortCode} TUT)`,
         labLabel: `${baseName} Lab (${shortCode} LAB)`
     };
 }
 
-// WT Lab: Separate days per batch (other batch free)
 function isWtCourse(course) {
     const code = (course.course_code || '').toUpperCase();
     const name = (course.course_name || '').toUpperCase();
     return code.includes('207') || name.includes('WEB TECH') || /\bWT\b/.test(name);
 }
 
-// SE Lab: Both batches together at the same time (batch = 'ALL')
 function isSeCourse(course) {
     const code = (course.course_code || '').toUpperCase();
     const name = (course.course_name || '').toUpperCase();
@@ -157,7 +156,6 @@ function scoreCandidateSlot(occupancy, targetCohort, day, win, facultyIds, match
     let score = 0;
     const sat = isSaturday(day);
 
-    // 1. Avoid 8:00 AM on Mon-Fri; anchor 8:00 AM on Saturday
     if (!sat && win.start === 480) {
         score += 9000;
     }
@@ -165,17 +163,14 @@ function scoreCandidateSlot(occupancy, targetCohort, day, win, facultyIds, match
         score -= 8000;
     }
 
-    // 2. Strict 3:30 PM (930 mins) End-Time Target
     if (win.end > 930) {
         score += 15000;
     }
 
-    // 3. Prevent repeating same subject on same day
     if (usedDaysForThisTask.has(day)) {
         score += 30000;
     }
 
-    // 4. Prevent same faculty teaching more than once per day in this cohort
     const sameDayCohortEntries = occupancy.filter(e => e.academic_day === day && e.semester === targetCohort);
     for (const fId of facultyIds) {
         const facCountToday = sameDayCohortEntries.filter(e => String(e.faculty_id) === String(fId)).length;
@@ -184,7 +179,6 @@ function scoreCandidateSlot(occupancy, targetCohort, day, win, facultyIds, match
         }
     }
 
-    // 5. Eliminate middle 1-hr gaps
     const intervalMap = new Map();
     sameDayCohortEntries.forEach(e => {
         const r = parseTimeslotRange(e.timeslot);
@@ -291,48 +285,54 @@ function runSingleGenerationPass(otherCohortsEntries, courses, labRooms, classRo
         });
     }
 
-    // Categorize labs into 3 scheduling modes:
-    // 1) WT Lab: Solo batch on separate days (A1 on Day X with A2 free; A2 on Day Y with A1 free)
-    // 2) SE Lab: Combined for BOTH batches at the same time (batch = 'ALL')
-    // 3) DMS / DBMS / DAA / OSPP & other labs: Parallel A1 / A2 pairs
     const wtSoloLabCourses = [];
     const seCombinedLabCourses = [];
     const pairedLabCourses = [];
     const theoryTasks = [];
 
     for (const course of courses) {
-        const theoryCount = Math.max(parseInt(course.theory_sessions, 10) || 0, 0);
-        const labCount = Math.max(parseInt(course.lab_sessions, 10) || 0, 0);
+        const lectureCount = Math.max(parseInt(course.theory_sessions, 10) || 0, 0);
+        const tutorialCount = Math.max(parseInt(course.tutorial_sessions, 10) || 0, 0);
+        const practicalCount = Math.max(parseInt(course.lab_sessions, 10) || 0, 0);
         const labDur = Math.min(Math.max(parseInt(course.lab_duration_hours, 10) || 2, 1), 3);
         const labels = formatCourseLabels(course);
 
-        if (labCount > 0) {
+        if (practicalCount > 0) {
             if (isWtCourse(course)) {
-                for (let s = 0; s < labCount; s++) {
+                for (let s = 0; s < practicalCount; s++) {
                     wtSoloLabCourses.push({ course, subjectName: labels.labLabel, duration: labDur });
                 }
             } else if (isSeCourse(course)) {
-                for (let s = 0; s < labCount; s++) {
+                for (let s = 0; s < practicalCount; s++) {
                     seCombinedLabCourses.push({ course, subjectName: labels.labLabel, duration: labDur });
                 }
             } else {
-                for (let s = 0; s < labCount; s++) {
+                for (let s = 0; s < practicalCount; s++) {
                     pairedLabCourses.push({ course, subjectName: labels.labLabel, duration: labDur });
                 }
             }
         }
 
-        if (theoryCount > 0) {
+        if (lectureCount > 0) {
             theoryTasks.push({
                 course,
                 subjectName: labels.theoryLabel,
                 duration: 1,
-                count: theoryCount
+                count: lectureCount
+            });
+        }
+
+        if (tutorialCount > 0) {
+            theoryTasks.push({
+                course,
+                subjectName: labels.tutorialLabel,
+                duration: 1,
+                count: tutorialCount
             });
         }
     }
 
-    // STEP 1A: WT Lab on Separate Days (Batch 1 on Day X with Batch 2 free; Batch 2 on Day Y with Batch 1 free)
+    // STEP 1A: WT Practical on Separate Days
     for (const item of wtSoloLabCourses) {
         const usedDays = new Set();
         for (const batchCode of [batch1, batch2]) {
@@ -376,7 +376,7 @@ function runSingleGenerationPass(otherCohortsEntries, courses, labRooms, classRo
         }
     }
 
-    // STEP 1B: SE Lab for BOTH Batches Together at the Same Time (batch = 'ALL')
+    // STEP 1B: SE Practical for BOTH Batches Together (batch = 'ALL')
     const usedSeDays = new Set();
     for (const item of seCombinedLabCourses) {
         for (const strictTeacher of [true, false]) {
@@ -418,7 +418,7 @@ function runSingleGenerationPass(otherCohortsEntries, courses, labRooms, classRo
         }
     }
 
-    // STEP 2: DMS & All Other Labs in Parallel Batch 1 / Batch 2 Pairs
+    // STEP 2: Paired Practicals (Batch 1 / Batch 2)
     const shuffledPaired = shuffleArray(pairedLabCourses);
     const parallelPairs = [];
 
@@ -545,7 +545,7 @@ function runSingleGenerationPass(otherCohortsEntries, courses, labRooms, classRo
         }
     }
 
-    // STEP 3: Shared Theory Classes (batch = 'ALL')
+    // STEP 3: Lecture (L) & Tutorial (T) Classroom Sessions (batch = 'ALL')
     for (const task of shuffleArray(theoryTasks)) {
         const { course, subjectName, count } = task;
         const matchingPref = preferences.find(p =>
@@ -629,7 +629,7 @@ async function autoGenerateCohortSchedule(targetCohort) {
     }
 
     if (!courses || courses.length === 0) {
-        return { count: 0, message: `No courses configured for ${targetCohort}. Configure courses in "Courses (T-L-S) & Rooms" first.` };
+        return { count: 0, message: `No courses configured for ${targetCohort}. Configure courses in "Courses (L-T-P-S) & Rooms" first.` };
     }
 
     const [rooms] = await pDb.query("SELECT * FROM rooms WHERE room_type != 'Auditorium'");
@@ -671,7 +671,7 @@ async function autoGenerateCohortSchedule(targetCohort) {
     const [b1, b2] = getBatchesForCohort(targetCohort);
     return {
         count: generatedRows.length,
-        message: `Generated ${generatedRows.length} clash-free sessions for ${targetCohort} (SE Lab combined for both ${b1} & ${b2}; WT Lab on separate days; DMS/other labs paired). Review below and click "Okay — Publish" or "Generate Once More".`
+        message: `Generated ${generatedRows.length} clash-free L-T-P-S sessions for ${targetCohort} (SE Practical combined for ${b1} & ${b2}; WT Practical on separate days; DMS/other practicals paired). Review below and click "Okay — Publish" or "Generate Once More".`
     };
 }
 

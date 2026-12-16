@@ -6,16 +6,16 @@ async function setupAndSeed() {
     let pDb;
     try {
         const dbName = process.env.DB_NAME || 'university_timetable';
-const useSsl = process.env.DB_SSL === 'true';
+        const useSsl = process.env.DB_SSL === 'true';
 
-pDb = await mysql.createConnection({
-    host: process.env.DB_HOST || 'localhost',
-    user: process.env.DB_USER || 'root',
-    password: process.env.DB_PASSWORD || '1507',
-    port: parseInt(process.env.DB_PORT, 10) || 3306,
-    allowPublicKeyRetrieval: true,
-    ssl: useSsl ? { minVersion: 'TLSv1.2', rejectUnauthorized: false } : false
-});
+        pDb = await mysql.createConnection({
+            host: process.env.DB_HOST || 'localhost',
+            user: process.env.DB_USER || 'root',
+            password: process.env.DB_PASSWORD || '1507',
+            port: parseInt(process.env.DB_PORT, 10) || 3306,
+            allowPublicKeyRetrieval: true,
+            ssl: useSsl ? { minVersion: 'TLSv1.2', rejectUnauthorized: false } : false
+        });
 
         await pDb.query(`CREATE DATABASE IF NOT EXISTS \`${dbName}\``);
         await pDb.query(`USE \`${dbName}\``);
@@ -86,6 +86,7 @@ pDb = await mysql.createConnection({
                 duration_hours INT NOT NULL DEFAULT 1,
                 sessions_per_week INT NOT NULL DEFAULT 2,
                 theory_sessions INT NOT NULL DEFAULT 3,
+                tutorial_sessions INT NOT NULL DEFAULT 0,
                 lab_sessions INT NOT NULL DEFAULT 0,
                 self_study_credits INT NOT NULL DEFAULT 0,
                 lab_duration_hours INT NOT NULL DEFAULT 2,
@@ -180,36 +181,36 @@ pDb = await mysql.createConnection({
         await pDb.query(`
             INSERT INTO courses (
                 course_code, course_name, semester, course_type, duration_hours, sessions_per_week,
-                theory_sessions, lab_sessions, self_study_credits, lab_duration_hours,
+                theory_sessions, tutorial_sessions, lab_sessions, self_study_credits, lab_duration_hours,
                 faculty_id, required_room_type
             ) VALUES
             -- 3rd Sem CS-AI (Div A)
-            ('26EMAB229', 'Discrete Mathematical Structures (DMS)', '3rd Sem CS-AI (Div A)', 'Theory', 1, 4, 3, 1, 1, 2, ?, 'Classroom'),
-            ('26ECAC201', 'Database Management System (DBMS)', '3rd Sem CS-AI (Div A)', 'Theory', 1, 4, 3, 1, 0, 2, ?, 'Classroom'),
-            ('26ECAC203', 'Design and Analysis of Algorithms (DAA)', '3rd Sem CS-AI (Div A)', 'Theory', 1, 4, 3, 1, 0, 2, ?, 'Classroom'),
-            ('26ECAC205', 'Operating System Principles and Programming (OSPP)', '3rd Sem CS-AI (Div A)', 'Theory', 1, 4, 3, 1, 1, 2, ?, 'Classroom'),
-            ('26ECAC206', 'Software Engineering (SE)', '3rd Sem CS-AI (Div A)', 'Theory', 1, 4, 3, 1, 1, 2, ?, 'Classroom'),
-            ('26ECAC207', 'Web Technologies (WT)', '3rd Sem CS-AI (Div A)', 'Theory', 1, 3, 2, 1, 1, 3, ?, 'Classroom'),
+            ('26EMAB229', 'Discrete Mathematical Structures (DMS)', '3rd Sem CS-AI (Div A)', 'Theory', 1, 4, 3, 0, 1, 1, 2, ?, 'Classroom'),
+            ('26ECAC201', 'Database Management System (DBMS)', '3rd Sem CS-AI (Div A)', 'Theory', 1, 4, 3, 0, 1, 0, 2, ?, 'Classroom'),
+            ('26ECAC203', 'Design and Analysis of Algorithms (DAA)', '3rd Sem CS-AI (Div A)', 'Theory', 1, 4, 3, 0, 1, 0, 2, ?, 'Classroom'),
+            ('26ECAC205', 'Operating System Principles and Programming (OSPP)', '3rd Sem CS-AI (Div A)', 'Theory', 1, 4, 3, 0, 1, 1, 2, ?, 'Classroom'),
+            ('26ECAC206', 'Software Engineering (SE)', '3rd Sem CS-AI (Div A)', 'Theory', 1, 4, 3, 0, 1, 1, 2, ?, 'Classroom'),
+            ('26ECAC207', 'Web Technologies (WT)', '3rd Sem CS-AI (Div A)', 'Theory', 1, 3, 2, 0, 1, 1, 3, ?, 'Classroom'),
 
             -- 3rd Sem CS-AI (Div B)
-            ('26EMAB229', 'Discrete Mathematical Structures (DMS)', '3rd Sem CS-AI (Div B)', 'Theory', 1, 4, 3, 1, 1, 2, ?, 'Classroom'),
-            ('26ECAC201', 'Database Management System (DBMS)', '3rd Sem CS-AI (Div B)', 'Theory', 1, 4, 3, 1, 0, 2, ?, 'Classroom'),
-            ('26ECAC203', 'Design and Analysis of Algorithms (DAA)', '3rd Sem CS-AI (Div B)', 'Theory', 1, 4, 3, 1, 0, 2, ?, 'Classroom'),
-            ('26ECAC205', 'Operating System Principles and Programming (OSPP)', '3rd Sem CS-AI (Div B)', 'Theory', 1, 4, 3, 1, 1, 2, ?, 'Classroom'),
-            ('26ECAC206', 'Software Engineering (SE)', '3rd Sem CS-AI (Div B)', 'Theory', 1, 4, 3, 1, 1, 2, ?, 'Classroom'),
-            ('26ECAC207', 'Web Technologies (WT)', '3rd Sem CS-AI (Div B)', 'Theory', 1, 3, 2, 1, 1, 3, ?, 'Classroom'),
+            ('26EMAB229', 'Discrete Mathematical Structures (DMS)', '3rd Sem CS-AI (Div B)', 'Theory', 1, 4, 3, 0, 1, 1, 2, ?, 'Classroom'),
+            ('26ECAC201', 'Database Management System (DBMS)', '3rd Sem CS-AI (Div B)', 'Theory', 1, 4, 3, 0, 1, 0, 2, ?, 'Classroom'),
+            ('26ECAC203', 'Design and Analysis of Algorithms (DAA)', '3rd Sem CS-AI (Div B)', 'Theory', 1, 4, 3, 0, 1, 0, 2, ?, 'Classroom'),
+            ('26ECAC205', 'Operating System Principles and Programming (OSPP)', '3rd Sem CS-AI (Div B)', 'Theory', 1, 4, 3, 0, 1, 1, 2, ?, 'Classroom'),
+            ('26ECAC206', 'Software Engineering (SE)', '3rd Sem CS-AI (Div B)', 'Theory', 1, 4, 3, 0, 1, 1, 2, ?, 'Classroom'),
+            ('26ECAC207', 'Web Technologies (WT)', '3rd Sem CS-AI (Div B)', 'Theory', 1, 3, 2, 0, 1, 1, 3, ?, 'Classroom'),
 
             -- 5th Sem CS-AI (Div A)
-            ('26ECAC301', 'Artificial Intelligence (AI)', '5th Sem CS-AI (Div A)', 'Theory', 1, 4, 3, 1, 1, 2, ?, 'Classroom'),
-            ('26ECAC302', 'Machine Learning (ML)', '5th Sem CS-AI (Div A)', 'Theory', 1, 4, 3, 1, 0, 3, ?, 'Classroom'),
-            ('26ECAC303', 'Computer Networks (CN)', '5th Sem CS-AI (Div A)', 'Theory', 1, 4, 3, 1, 0, 2, ?, 'Classroom'),
-            ('26ECAC304', 'Deep Learning (DL)', '5th Sem CS-AI (Div A)', 'Theory', 1, 3, 3, 0, 1, 2, ?, 'Classroom'),
+            ('26ECAC301', 'Artificial Intelligence (AI)', '5th Sem CS-AI (Div A)', 'Theory', 1, 4, 3, 0, 1, 1, 2, ?, 'Classroom'),
+            ('26ECAC302', 'Machine Learning (ML)', '5th Sem CS-AI (Div A)', 'Theory', 1, 4, 3, 0, 1, 0, 3, ?, 'Classroom'),
+            ('26ECAC303', 'Computer Networks (CN)', '5th Sem CS-AI (Div A)', 'Theory', 1, 4, 3, 0, 1, 0, 2, ?, 'Classroom'),
+            ('26ECAC304', 'Deep Learning (DL)', '5th Sem CS-AI (Div A)', 'Theory', 1, 3, 3, 0, 0, 1, 2, ?, 'Classroom'),
 
             -- 5th Sem CS-AI (Div B)
-            ('26ECAC301', 'Artificial Intelligence (AI)', '5th Sem CS-AI (Div B)', 'Theory', 1, 4, 3, 1, 1, 2, ?, 'Classroom'),
-            ('26ECAC302', 'Machine Learning (ML)', '5th Sem CS-AI (Div B)', 'Theory', 1, 4, 3, 1, 0, 3, ?, 'Classroom'),
-            ('26ECAC303', 'Computer Networks (CN)', '5th Sem CS-AI (Div B)', 'Theory', 1, 4, 3, 1, 0, 2, ?, 'Classroom'),
-            ('26ECAC304', 'Deep Learning (DL)', '5th Sem CS-AI (Div B)', 'Theory', 1, 3, 3, 0, 1, 2, ?, 'Classroom')
+            ('26ECAC301', 'Artificial Intelligence (AI)', '5th Sem CS-AI (Div B)', 'Theory', 1, 4, 3, 0, 1, 1, 2, ?, 'Classroom'),
+            ('26ECAC302', 'Machine Learning (ML)', '5th Sem CS-AI (Div B)', 'Theory', 1, 4, 3, 0, 1, 0, 3, ?, 'Classroom'),
+            ('26ECAC303', 'Computer Networks (CN)', '5th Sem CS-AI (Div B)', 'Theory', 1, 4, 3, 0, 1, 0, 2, ?, 'Classroom'),
+            ('26ECAC304', 'Deep Learning (DL)', '5th Sem CS-AI (Div B)', 'Theory', 1, 3, 3, 0, 0, 1, 2, ?, 'Classroom')
         `, [
             nagaratnaId, jyothiId, maheshId, arundhatiId, amitId, mallikarjunId,
             nagaratnaId, jyothiId, maheshId, arundhatiId, amitId, mallikarjunId,
@@ -217,7 +218,7 @@ pDb = await mysql.createConnection({
             maheshId, arundhatiId, mallikarjunId, nagaratnaId
         ]);
 
-        console.log('✓ Seeded Div A & Div B courses, rooms, and faculty!');
+        console.log('✓ Seeded Div A & Div B courses (L-T-P-S), rooms, and faculty!');
         await pDb.end();
         process.exit(0);
     } catch (err) {

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Course Credits (Theory / Lab / Self-Study) & Room Management</title>
+    <title>Course Credits (L-T-P-S) & Room Management</title>
     <link rel="stylesheet" href="/style.css">
     <style>
         .container { max-width: 1220px; margin: 30px auto; padding: 0 20px; }
@@ -22,7 +22,8 @@
         .credit-box {
             background: #fdf2f4; border: 1px solid #f5c2c7; padding: 10px 12px; border-radius: 8px;
         }
-        .credit-box.lab-box { background: #fffbeb; border-color: #fde68a; }
+        .credit-box.tut-box { background: #eff6ff; border-color: #bfdbfe; }
+        .credit-box.prac-box { background: #fffbeb; border-color: #fde68a; }
         .credit-box.ss-box { background: #f1f5f9; border-color: #cbd5e1; }
         .btn-add { grid-column: span 4; padding: 12px; background: #a7192d; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 14px; }
         @media (max-width: 900px) { .btn-add { grid-column: span 1; } }
@@ -37,7 +38,7 @@
 </head>
 <body class="dashboard-body">
     <header class="dashboard-header">
-        <h2>KLE TECH | Course Credits (Theory / Lab / Self-Study) & Room Inventory</h2>
+        <h2>KLE TECH | Course Credits (L-T-P-S) &amp; Room Inventory</h2>
         <span style="font-size: 14px;">Logged in as: <strong><%= user.name %></strong></span>
     </header>
 
@@ -54,14 +55,15 @@
         <% if (error) { %><p class="error"><%= error %></p><% } %>
         <% if (success) { %><p class="success"><%= success %></p><% } %>
 
-        <!-- SECTION 1: COURSES WITH THEORY, LAB & SELF-STUDY INPUT BOXES -->
+        <!-- SECTION 1: COURSES WITH L - T - P - S INPUT BOXES -->
         <div class="feature-card" id="courses">
-            <h2>Course Credit & Weekly Session Configuration</h2>
+            <h2>Course Credit &amp; Weekly Session Configuration (L - T - P - S)</h2>
             <div class="info-note">
-                <strong>How Timetable Generation Uses These Three Boxes:</strong><br>
-                • <strong>Theory Classes / Week:</strong> Schedules that exact number of 1-hour classroom sessions (e.g., entering <code>3</code> creates exactly 3 theory classes in the timetable).<br>
-                • <strong>Lab Sessions / Week:</strong> Schedules that exact number of lab blocks (e.g., entering <code>1</code> or <code>2</code> creates 1 or 2 lab sessions of the specified Lab Duration).<br>
-                • <strong>Self-Study Credits:</strong> Recorded in the course credit structure (<code>T-L-S</code>) and displayed on the official sheet, but <strong>ignored</strong> when allocating timetable slots.
+                <strong>How Timetable Generation Uses L - T - P - S:</strong><br>
+                • <strong>1. Lecture (L):</strong> Schedules that exact number of 1-hour classroom lecture sessions per week.<br>
+                • <strong>2. Tutorial (T):</strong> Schedules that exact number of 1-hour tutorial sessions per week (set <code>0</code> if none).<br>
+                • <strong>3. Practical (P):</strong> Schedules that exact number of laboratory practical blocks per week.<br>
+                • <strong>4. Self-Study (S):</strong> Recorded in the official <code>L-T-P-S</code> structure, and <strong>ignored</strong> when allocating classroom/lab slots.
             </div>
 
             <form action="/resources/courses" method="POST" class="grid-form">
@@ -91,35 +93,35 @@
                     </select>
                 </div>
 
-                <!-- BOX 1: THEORY CLASSES -->
+                <!-- BOX 1: LECTURE (L) -->
                 <div class="credit-box">
-                    <label style="font-weight: bold; font-size: 12px; color: #a7192d;">1. Number of Theory Classes</label>
-                    <input type="number" name="theory_sessions" min="0" max="6" value="3" required>
-                    <span style="font-size: 11px; color: #666;">1-hr Classroom sessions/week</span>
+                    <label style="font-weight: bold; font-size: 12px; color: #a7192d;">1. Lecture (L)</label>
+                    <input type="number" name="lecture_sessions" min="0" max="6" value="3" required>
+                    <span style="font-size: 11px; color: #666;">1-hr Lecture sessions/week</span>
                 </div>
 
-                <!-- BOX 2: LAB SESSIONS -->
-                <div class="credit-box lab-box">
-                    <label style="font-weight: bold; font-size: 12px; color: #b45309;">2. Number of Lab Classes</label>
-                    <input type="number" name="lab_sessions" min="0" max="4" value="1" required>
-                    <span style="font-size: 11px; color: #666;">Lab blocks/week (0, 1, or 2)</span>
+                <!-- BOX 2: TUTORIAL (T) -->
+                <div class="credit-box tut-box">
+                    <label style="font-weight: bold; font-size: 12px; color: #1d4ed8;">2. Tutorial (T)</label>
+                    <input type="number" name="tutorial_sessions" min="0" max="4" value="0" required>
+                    <span style="font-size: 11px; color: #666;">1-hr Tutorial sessions/week</span>
                 </div>
 
-                <!-- BOX 3: SELF-STUDY CREDITS -->
+                <!-- BOX 3: PRACTICAL (P) -->
+                <div class="credit-box prac-box">
+                    <label style="font-weight: bold; font-size: 12px; color: #b45309;">3. Practical (P)</label>
+                    <input type="number" name="practical_sessions" min="0" max="4" value="1" required>
+                    <span style="font-size: 11px; color: #666;">Lab/Practical sessions/week</span>
+                </div>
+
+                <!-- BOX 4: SELF-STUDY (S) -->
                 <div class="credit-box ss-box">
-                    <label style="font-weight: bold; font-size: 12px; color: #334155;">3. Self-Study Credits</label>
+                    <label style="font-weight: bold; font-size: 12px; color: #334155;">4. Self-Study (S)</label>
                     <input type="number" name="self_study_credits" min="0" max="4" value="0" required>
                     <span style="font-size: 11px; color: #666;">Not scheduled in timetable</span>
                 </div>
 
-                <!-- LAB DURATION -->
-                <div class="credit-box lab-box">
-                    <label style="font-weight: bold; font-size: 12px; color: #b45309;">Lab Duration (Hours)</label>
-                    <input type="number" name="lab_duration_hours" min="1" max="3" value="2" required>
-                    <span style="font-size: 11px; color: #666;">WT Lab: 3 hrs | OSPP/DMS: 2 hrs</span>
-                </div>
-
-                <button type="submit" class="btn-add">+ Save Course & Credit Distribution</button>
+                <button type="submit" class="btn-add">+ Save Course &amp; L-T-P-S Credit Distribution</button>
             </form>
 
             <table>
@@ -129,10 +131,10 @@
                         <th>Code</th>
                         <th>Course Title</th>
                         <th>Faculty</th>
-                        <th style="text-align: center;">Theory<br>(Classes/Wk)</th>
-                        <th style="text-align: center;">Lab<br>(Sessions/Wk)</th>
-                        <th style="text-align: center;">Self-Study<br>(Credits)</th>
-                        <th style="text-align: center;">Lab Dur.<br>(Hours)</th>
+                        <th style="text-align: center;">Lecture<br>(L)</th>
+                        <th style="text-align: center;">Tutorial<br>(T)</th>
+                        <th style="text-align: center;">Practical<br>(P)</th>
+                        <th style="text-align: center;">Self-Study<br>(S)</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
@@ -145,10 +147,10 @@
                             <td><%= c.faculty_name %></td>
                             <td colspan="4" style="padding: 4px;">
                                 <form action="/resources/courses/update/<%= c.course_id %>" method="POST" style="display: flex; justify-content: space-around; align-items: center; gap: 6px; margin: 0;">
-                                    <input type="number" name="theory_sessions" min="0" max="6" value="<%= c.theory_sessions ?? 3 %>" class="mini-input" title="Theory Classes">
-                                    <input type="number" name="lab_sessions" min="0" max="4" value="<%= c.lab_sessions ?? 0 %>" class="mini-input" title="Lab Classes">
-                                    <input type="number" name="self_study_credits" min="0" max="4" value="<%= c.self_study_credits ?? 0 %>" class="mini-input" title="Self-Study Credits">
-                                    <input type="number" name="lab_duration_hours" min="1" max="3" value="<%= c.lab_duration_hours ?? 2 %>" class="mini-input" title="Lab Duration Hours">
+                                    <input type="number" name="lecture_sessions" min="0" max="6" value="<%= c.theory_sessions ?? 3 %>" class="mini-input" title="Lecture (L)">
+                                    <input type="number" name="tutorial_sessions" min="0" max="4" value="<%= c.tutorial_sessions ?? 0 %>" class="mini-input" title="Tutorial (T)">
+                                    <input type="number" name="practical_sessions" min="0" max="4" value="<%= c.lab_sessions ?? 0 %>" class="mini-input" title="Practical (P)">
+                                    <input type="number" name="self_study_credits" min="0" max="4" value="<%= c.self_study_credits ?? 0 %>" class="mini-input" title="Self-Study (S)">
                                     <button type="submit" class="save-btn">Update</button>
                                 </form>
                             </td>
@@ -165,7 +167,7 @@
 
         <!-- SECTION 2: CLASSROOM & LAB INVENTORY -->
         <div class="feature-card" id="rooms">
-            <h2>Classroom & Laboratory Inventory</h2>
+            <h2>Classroom &amp; Laboratory Inventory</h2>
             <form action="/resources/rooms" method="POST" class="grid-form" style="grid-template-columns: 1fr 1fr 1fr;">
                 <div>
                     <label style="font-weight: bold; font-size: 12px;">Room / Lab Name</label>

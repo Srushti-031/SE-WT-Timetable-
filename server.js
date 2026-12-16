@@ -23,6 +23,7 @@ async function ensureDatabaseSchema() {
                 duration_hours INT NOT NULL DEFAULT 1,
                 sessions_per_week INT NOT NULL DEFAULT 2,
                 theory_sessions INT NOT NULL DEFAULT 3,
+                tutorial_sessions INT NOT NULL DEFAULT 0,
                 lab_sessions INT NOT NULL DEFAULT 0,
                 self_study_credits INT NOT NULL DEFAULT 0,
                 lab_duration_hours INT NOT NULL DEFAULT 2,
@@ -34,6 +35,7 @@ async function ensureDatabaseSchema() {
 
         await pDb.query("ALTER TABLE courses MODIFY COLUMN semester VARCHAR(50) NOT NULL DEFAULT '3rd Sem CS-AI (Div A)'").catch(() => {});
         await pDb.query("ALTER TABLE courses ADD COLUMN theory_sessions INT NOT NULL DEFAULT 3").catch(() => {});
+        await pDb.query("ALTER TABLE courses ADD COLUMN tutorial_sessions INT NOT NULL DEFAULT 0").catch(() => {});
         await pDb.query("ALTER TABLE courses ADD COLUMN lab_sessions INT NOT NULL DEFAULT 0").catch(() => {});
         await pDb.query("ALTER TABLE courses ADD COLUMN self_study_credits INT NOT NULL DEFAULT 0").catch(() => {});
         await pDb.query("ALTER TABLE courses ADD COLUMN lab_duration_hours INT NOT NULL DEFAULT 2").catch(() => {});
@@ -245,7 +247,6 @@ app.post('/login.html', handleLogin);
 app.post('/auth/login', handleLogin);
 app.post('/api/auth/login', handleLogin);
 
-// Returns active user + unread notification count for Faculty Dashboard badge
 app.get('/api/auth/me', (req, res) => {
     if (!req.session || !req.session.user) {
         return res.status(401).json({ message: 'Not logged in.' });
