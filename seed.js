@@ -20,7 +20,7 @@ async function setupAndSeed() {
         await pDb.query(`CREATE DATABASE IF NOT EXISTS \`${dbName}\``);
         await pDb.query(`USE \`${dbName}\``);
 
-        console.log('Creating database tables...');
+        console.log('Creating and verifying database tables...');
 
         await pDb.query(`
             CREATE TABLE IF NOT EXISTS users (
@@ -137,6 +137,18 @@ async function setupAndSeed() {
                 FOREIGN KEY (requested_by_id) REFERENCES users(user_id) ON DELETE CASCADE
             )
         `);
+
+        // Upgrade existing tables if created prior to L-T-P-S migration
+        await pDb.query("ALTER TABLE courses MODIFY COLUMN semester VARCHAR(50) NOT NULL DEFAULT '3rd Sem CS-AI (Div A)'").catch(() => {});
+        await pDb.query("ALTER TABLE courses ADD COLUMN theory_sessions INT NOT NULL DEFAULT 3").catch(() => {});
+        await pDb.query("ALTER TABLE courses ADD COLUMN tutorial_sessions INT NOT NULL DEFAULT 0").catch(() => {});
+        await pDb.query("ALTER TABLE courses ADD COLUMN lab_sessions INT NOT NULL DEFAULT 0").catch(() => {});
+        await pDb.query("ALTER TABLE courses ADD COLUMN self_study_credits INT NOT NULL DEFAULT 0").catch(() => {});
+        await pDb.query("ALTER TABLE courses ADD COLUMN lab_duration_hours INT NOT NULL DEFAULT 2").catch(() => {});
+        await pDb.query("ALTER TABLE timetable_entries ADD COLUMN duration_hours INT NOT NULL DEFAULT 1").catch(() => {});
+        await pDb.query("ALTER TABLE timetable_entries ADD COLUMN batch VARCHAR(10) NOT NULL DEFAULT 'ALL'").catch(() => {});
+        await pDb.query("ALTER TABLE timetable_entries ADD COLUMN status ENUM('draft', 'published') NOT NULL DEFAULT 'published'").catch(() => {});
+        await pDb.query("ALTER TABLE notifications ADD COLUMN is_read TINYINT(1) DEFAULT 0").catch(() => {});
 
         const adminPass = await bcrypt.hash('admin123', 10);
         const facultyPass = await bcrypt.hash('faculty123', 10);
