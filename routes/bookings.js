@@ -1,31 +1,28 @@
 const express = require('express');
 const router = express.Router();
 const db = require('../config/db');
-const timeHelper = require('../utils/timeHelper');
-const { isValidDescriptiveName } = require('../utils/validators');
+const { requireLogin } = require('../middleware/auth');
+const { isHalfDayViolation, parseTimeslotRange } = require('../utils/timeHelper');
 
-function ensureAuthenticated(req, res, next) {
-    if (!req.session || !req.session.user) {
-        return res.redirect('/login.html');
-    }
-    next();
+router.use(requireLogin);
+
+// Must contain at least one letter (blocks numbers-only strings like "12345")
+const DESCRIPTIVE_NAME_REGEX = /^(?=.*[A-Za-z])[A-Za-z0-9\s.&()\/'-]{2,100}$/;
+
+function isValidDescriptiveName(val) {
+    return typeof val === 'string' && DESCRIPTIVE_NAME_REGEX.test(val.trim());
 }
 
 function checkSaturdayHalfDay(dateStr, timeslot) {
     if (!dateStr || !timeslot) return false;
     const parsedDate = new Date(dateStr + 'T00:00:00');
     if (parsedDate.getDay() !== 6) return false;
-
-    if (typeof timeHelper.isHalfDayViolation === 'function') {
-        return timeHelper.isHalfDayViolation.length >= 2
-            ? timeHelper.isHalfDayViolation('Saturday', timeslot)
-            : timeHelper.isHalfDayViolation(timeslot);
-    }
-    return false;
+    const range = parseTimeslotRange(timeslot);
+    return isHalfDayViolation('Saturday', range);
 }
 
 // GET /bookings
-router.get('/', ensureAuthenticated, (req, res) => {
+router.get('/', (req, res) => {
     const currentUser = req.session.user;
     const success = req.query.success || null;
     const error = req.query.error || null;
@@ -62,7 +59,7 @@ router.get('/', ensureAuthenticated, (req, res) => {
 });
 
 // POST /bookings
-router.post('/', ensureAuthenticated, (req, res) => {
+router.post('/', (req, res) => {
     const currentUser = req.session.user;
     const room_id = (req.body.room_id || 'MAIN-AUD').trim();
     const event_name = (req.body.event_name || '').trim();
@@ -158,7 +155,7 @@ function handleCancelBooking(req, res) {
             if (isAdmin && booking.booked_by_id && !isOwner) {
                 const noticeMsg = `Admin cancelled your ${booking.room_id} booking ("${booking.event_name}") scheduled on ${booking.booking_date} (${booking.timeslot}).`;
                 db.query(
-                    'INSERT INTO notifications (user_id, message, is_read) VALUES (?, ?, 0)',
+                    'INSERT INTO notifications (user_id, message, status, is_read) VALUES (?, ?, "info", 0)',
                     [booking.booked_by_id, noticeMsg],
                     () => res.redirect('/bookings?success=' + encodeURIComponent(`Booking #${bookingId} ("${booking.event_name}") cancelled and faculty notified.`))
                 );
@@ -169,7 +166,7 @@ function handleCancelBooking(req, res) {
     });
 }
 
-router.post('/cancel/:booking_id', ensureAuthenticated, handleCancelBooking);
-router.post('/delete/:booking_id', ensureAuthenticated, handleCancelBooking);
+router.post('/cancel/:booking_id', handleCancelBooking);
+router.post('/delete/:booking_id', handleCancelBooking);
 
 module.exports = router;

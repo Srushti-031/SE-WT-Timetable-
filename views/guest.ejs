@@ -3,95 +3,71 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Guest Lecture Scheduling & Requests — KLE Tech</title>
+    <title>Guest & Industry Expert Lecture Notification Portal</title>
+    <link rel="stylesheet" href="/style.css">
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { background: #f1f5f9; color: #0f172a; }
-        .navbar { background: #1e3a8a; color: #ffffff; padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; }
-        .navbar h1 { font-size: 1.15rem; font-weight: 600; }
-        .nav-links a { color: #e2e8f0; text-decoration: none; margin-left: 18px; font-size: 0.92rem; font-weight: 500; }
-        .nav-links a:hover { color: #ffffff; text-decoration: underline; }
-        .container { max-width: 1140px; margin: 28px auto; padding: 0 18px; }
-        .alert { padding: 13px 16px; border-radius: 8px; margin-bottom: 20px; font-size: 0.94rem; font-weight: 500; }
-        .alert-success { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
-        .alert-error { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
-        .card { background: #ffffff; border-radius: 10px; padding: 22px 24px; margin-bottom: 24px; border: 1px solid #e2e8f0; }
-        .card h2 { font-size: 1.08rem; color: #1e3a8a; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px solid #e2e8f0; }
-        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 14px; align-items: end; }
-        .form-group label { display: block; font-size: 0.83rem; font-weight: 600; color: #334155; margin-bottom: 5px; }
-        .form-group input, .form-group select { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.9rem; }
-        .btn-primary { background: #1d4ed8; color: #ffffff; border: none; padding: 9px 16px; border-radius: 6px; font-size: 0.9rem; font-weight: 600; cursor: pointer; width: 100%; }
-        .btn-approve { background: #15803d; color: #ffffff; border: none; padding: 5px 10px; border-radius: 5px; font-size: 0.8rem; cursor: pointer; }
-        .btn-reject { background: #dc2626; color: #ffffff; border: none; padding: 5px 10px; border-radius: 5px; font-size: 0.8rem; cursor: pointer; margin-left: 4px; }
-        .table-wrap { overflow-x: auto; }
-        table { width: 100%; border-collapse: collapse; font-size: 0.89rem; }
-        th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #e2e8f0; }
-        th { background: #f8fafc; font-weight: 600; }
+        .container { max-width: 980px; margin: 30px auto; padding: 0 20px; }
+        .nav-bar { display: flex; justify-content: space-between; align-items: center; background: white; padding: 14px 20px; border-radius: 8px; margin-bottom: 24px; border: 1px solid #eee; }
+        .nav-bar a { color: #a7192d; text-decoration: none; font-weight: bold; margin-right: 15px; }
+        .feature-card { background: white; padding: 30px; border-radius: 10px; border: 1px solid #eee; box-shadow: 0 4px 15px rgba(0,0,0,0.03); margin-bottom: 24px; }
+        .priority-banner { background: #eff6ff; border-left: 5px solid #2563eb; padding: 14px 18px; border-radius: 4px; margin-bottom: 20px; font-size: 14px; color: #1e3a8a; line-height: 1.5; }
+        form.guest-form { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 15px; }
+        select, input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; }
+        .btn-submit { grid-column: span 2; padding: 13px; font-size: 15px; background: #2563eb; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
+        .error { color: #d93025; background: #fce8e6; padding: 12px; border-radius: 6px; font-weight: bold; margin-bottom: 15px; }
+        .success { color: #188038; background: #e6f4ea; padding: 12px; border-radius: 6px; font-weight: bold; margin-bottom: 15px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid #eee; padding: 11px; text-align: left; font-size: 13px; }
+        th { background: #fdf2f4; color: #a7192d; }
+        .btn-sm-ok { background: #15803d; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: bold; width: auto; }
+        .btn-sm-no { background: #dc2626; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: bold; width: auto; }
     </style>
 </head>
-<body>
-    <div class="navbar">
-        <h1>KLE Tech — Guest Lecture Scheduling & Faculty Notices</h1>
-        <div class="nav-links">
-            <a href="<%= user && user.role === 'admin' ? '/admin-dashboard.html' : '/faculty-dashboard.html' %>">Dashboard</a>
-            <a href="/timetable">Timetable</a>
-            <a href="/logout">Logout (<%= user ? user.name : 'User' %>)</a>
-        </div>
-    </div>
+<body class="dashboard-body">
+    <header class="dashboard-header">
+        <h2>KLE TECH | Guest Faculty Portal</h2>
+        <span style="font-size: 14px;">Logged in as: <strong><%= user.name %></strong> (<%= user.role %>)</span>
+    </header>
 
     <div class="container">
-        <% if (success) { %>
-            <div class="alert alert-success"><%= success %></div>
-        <% } %>
-        <% if (error) { %>
-            <div class="alert alert-error"><%= error %></div>
-        <% } %>
+        <div class="nav-bar">
+            <div>
+                <a href="<%= user.role === 'admin' ? '/admin-dashboard.html' : '/faculty-dashboard.html' %>">&larr; Return to Dashboard</a>
+                <a href="/timetable">Master Timetable</a>
+                <a href="/preferences">Preferences</a>
+                <a href="/bookings">Auditorium</a>
+            </div>
+        </div>
 
-        <div class="card">
-            <h2>Schedule / Request Guest Lecture Session</h2>
-            <form action="/guest/request" method="POST" class="form-grid">
-                <div class="form-group">
-                    <label for="speaker_name">Guest Speaker Name</label>
-                    <input
-                        type="text"
-                        id="speaker_name"
-                        name="speaker_name"
-                        placeholder="e.g., Dr. Ramesh Kulkarni"
-                        pattern="[A-Za-z][A-Za-z\s.'-]{1,99}"
-                        title="Enter a valid speaker name using letters only (numbers are not allowed)."
-                        required
-                    >
+        <div class="feature-card">
+            <h2><%= user.role === 'admin' ? 'Guest Faculty Notification & Approval' : 'Request a Guest Faculty / Special Lecture' %></h2>
+            
+            <div class="priority-banner">
+                <strong>Fixed Semester Timetable Policy:</strong> The academic timetable is fixed for the entire semester and will <strong>not</strong> be modified. When a guest lecture is scheduled or approved, an official message is sent directly to the respective faculty member informing them that the guest speaker has taken their class.
+            </div>
+
+            <% if (error) { %><p class="error"><%= error %></p><% } %>
+            <% if (success) { %><p class="success"><%= success %></p><% } %>
+
+            <form action="<%= user.role === 'admin' ? '/guest/schedule' : '/guest/request' %>" method="POST" class="guest-form">
+                <div>
+                    <label style="font-weight: bold; font-size: 13px;">Guest Speaker / Industrialist Name</label>
+                    <input type="text" name="speaker_name" placeholder="e.g. Dr. Rajesh Rao" pattern="[A-Za-z][A-Za-z\s.'-]{1,99}" title="Enter a valid speaker name using letters only (numbers are not allowed)." required>
                 </div>
 
-                <div class="form-group">
-                    <label for="organization">Organization / Industry</label>
-                    <input
-                        type="text"
-                        id="organization"
-                        name="organization"
-                        placeholder="e.g., Infosys / IISc Bengaluru"
-                        pattern=".*[A-Za-z]+.*"
-                        title="Enter a valid organization name containing letters."
-                        required
-                    >
+                <div>
+                    <label style="font-weight: bold; font-size: 13px;">Organization / Company</label>
+                    <input type="text" name="organization" placeholder="e.g. Infosys / Google Cloud" pattern=".*[A-Za-z]+.*" title="Enter a valid organization name containing letters." required>
                 </div>
 
-                <div class="form-group">
-                    <label for="topic">Session Topic</label>
-                    <input
-                        type="text"
-                        id="topic"
-                        name="topic"
-                        placeholder="e.g., Applied Machine Learning"
-                        pattern=".*[A-Za-z]+.*"
-                        title="Enter a descriptive session topic containing letters."
-                        required
-                    >
+                <div style="grid-column: span 2;">
+                    <label style="font-weight: bold; font-size: 13px;">Session Topic / Subject Matter</label>
+                    <input type="text" name="topic" placeholder="e.g. Applied Microservices in Production Systems" pattern=".*[A-Za-z]+.*" title="Enter a valid session topic containing letters." required>
                 </div>
 
-                <div class="form-group">
-                    <label for="semester">Target Cohort</label>
-                    <select id="semester" name="semester" required>
+                <div>
+                    <label style="font-weight: bold; font-size: 13px;">Target Cohort / Semester</label>
+                    <select name="semester" required>
                         <option value="3rd Sem CS-AI (Div A)">3rd Sem CS-AI (Div A)</option>
                         <option value="3rd Sem CS-AI (Div B)">3rd Sem CS-AI (Div B)</option>
                         <option value="5th Sem CS-AI (Div A)">5th Sem CS-AI (Div A)</option>
@@ -99,99 +75,105 @@
                     </select>
                 </div>
 
-                <div class="form-group">
-                    <label for="academic_day">Day</label>
-                    <select id="academic_day" name="academic_day" required>
+                <div>
+                    <label style="font-weight: bold; font-size: 13px;">Academic Day (Saturday = Half Day up to 01:30 PM)</label>
+                    <select name="academic_day" id="guestDayDropdown" required>
                         <option value="Monday">Monday</option>
                         <option value="Tuesday">Tuesday</option>
                         <option value="Wednesday">Wednesday</option>
                         <option value="Thursday">Thursday</option>
                         <option value="Friday">Friday</option>
-                        <option value="Saturday">Saturday</option>
+                        <option value="Saturday">Saturday (Half Day: Up to 01:30 PM)</option>
                     </select>
                 </div>
 
-                <div class="form-group">
-                    <label for="timeslot">Timeslot</label>
-                    <select id="timeslot" name="timeslot" required>
+                <div>
+                    <label style="font-weight: bold; font-size: 13px;">Timeslot</label>
+                    <select name="timeslot" id="guestSlotDropdown" required>
+                        <option value="08:00 AM - 09:00 AM">08:00 AM - 09:00 AM</option>
                         <option value="09:00 AM - 10:00 AM">09:00 AM - 10:00 AM</option>
-                        <option value="10:15 AM - 12:15 PM">10:15 AM - 12:15 PM</option>
-                        <option value="01:30 PM - 03:30 PM">01:30 PM - 03:30 PM</option>
+                        <option value="10:15 AM - 11:15 AM">10:15 AM - 11:15 AM</option>
+                        <option value="11:15 AM - 12:15 PM">11:15 AM - 12:15 PM</option>
+                        <option value="12:30 PM - 01:30 PM" class="sat-only-opt" disabled>12:30 PM - 01:30 PM (Saturday Only)</option>
+                        <option value="01:30 PM - 02:30 PM" class="afternoon-opt">01:30 PM - 02:30 PM</option>
+                        <option value="02:30 PM - 03:30 PM" class="afternoon-opt">02:30 PM - 03:30 PM</option>
+                        <option value="03:45 PM - 04:45 PM" class="afternoon-opt">03:45 PM - 04:45 PM</option>
                     </select>
                 </div>
 
-                <div class="form-group">
-                    <label for="room_name">Venue</label>
-                    <select id="room_name" name="room_name">
-                        <option value="MAIN-AUD">MAIN-AUD</option>
-                        <% rooms.forEach(function(r) { %>
-                            <option value="<%= r.room_name %>"><%= r.room_name %></option>
-                        <% }); %>
+                <div>
+                    <label style="font-weight: bold; font-size: 13px;">Allocated Venue</label>
+                    <select name="room_name" required>
+                        <option value="LHC 107 (Classroom)">LHC 107 (Classroom)</option>
+                        <option value="Lab 6 (Lab)">Lab 6 (Lab)</option>
+                        <option value="MAIN-AUD">MAIN-AUD (Main Auditorium)</option>
                     </select>
                 </div>
 
-                <div class="form-group">
-                    <button type="submit" class="btn-primary">Submit Request</button>
-                </div>
+                <button type="submit" class="btn-submit">
+                    <%= user.role === 'admin' ? 'Send Guest Lecture Notice to Respective Faculty' : 'Submit Guest Lecture Request to Admin' %>
+                </button>
             </form>
         </div>
 
-        <div class="card">
-            <h2>Guest Lecture Requests (<%= requests.length %>)</h2>
-            <div class="table-wrap">
-                <table>
-                    <thead>
+        <!-- SUBMITTED GUEST REQUESTS LOG -->
+        <div class="feature-card">
+            <h3>Guest Lecture Requests & Faculty Notifications Log</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Requested By</th>
+                        <th>Speaker & Org</th>
+                        <th>Topic</th>
+                        <th>Cohort & Slot</th>
+                        <th>Status / Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if (requests.length === 0) { %>
+                        <tr><td colspan="5" style="text-align: center; color: #777;">No guest requests submitted yet.</td></tr>
+                    <% } %>
+                    <% requests.forEach(r => { %>
                         <tr>
-                            <th>Speaker</th>
-                            <th>Organization</th>
-                            <th>Topic</th>
-                            <th>Cohort</th>
-                            <th>Day & Slot</th>
-                            <th>Venue</th>
-                            <th>Status</th>
-                            <% if (user && user.role === 'admin') { %>
-                                <th>Admin Action</th>
-                            <% } %>
+                            <td><%= r.requested_by_name %></td>
+                            <td><strong><%= r.speaker_name %></strong><br><span style="font-size: 11px; color: #666;"><%= r.organization %></span></td>
+                            <td><%= r.topic %></td>
+                            <td><%= r.semester %><br><span style="font-size: 11px;"><%= r.academic_day %> | <%= r.timeslot %></span></td>
+                            <td>
+                                <% if (user.role === 'admin' && r.status === 'pending') { %>
+                                    <form action="/guest/approve/<%= r.request_id %>" method="POST" style="display: inline;">
+                                        <button type="submit" class="btn-sm-ok">Approve & Notify Faculty</button>
+                                    </form>
+                                    <form action="/guest/reject/<%= r.request_id %>" method="POST" style="display: inline;">
+                                        <button type="submit" class="btn-sm-no">Reject</button>
+                                    </form>
+                                <% } else { %>
+                                    <strong style="text-transform: uppercase; font-size: 12px;"><%= r.status === 'approved' ? 'APPROVED (FACULTY NOTIFIED)' : r.status %></strong>
+                                <% } %>
+                            </td>
                         </tr>
-                    </thead>
-                    <tbody>
-                        <% if (requests.length === 0) { %>
-                            <tr>
-                                <td colspan="8" style="text-align: center; color: #64748b; padding: 18px;">
-                                    No guest lecture requests recorded yet.
-                                </td>
-                            </tr>
-                        <% } else { %>
-                            <% requests.forEach(function(g) { %>
-                                <tr>
-                                    <td><strong><%= g.speaker_name %></strong></td>
-                                    <td><%= g.organization %></td>
-                                    <td><%= g.topic %></td>
-                                    <td><%= g.semester %></td>
-                                    <td><%= g.academic_day %> (<%= g.timeslot %>)</td>
-                                    <td><%= g.room_name %></td>
-                                    <td><strong><%= (g.status || 'pending').toUpperCase() %></strong></td>
-                                    <% if (user && user.role === 'admin') { %>
-                                        <td>
-                                            <% if (g.status === 'pending') { %>
-                                                <form action="/guest/approve/<%= g.request_id %>" method="POST" style="display:inline;">
-                                                    <button type="submit" class="btn-approve">Approve</button>
-                                                </form>
-                                                <form action="/guest/reject/<%= g.request_id %>" method="POST" style="display:inline;">
-                                                    <button type="submit" class="btn-reject">Reject</button>
-                                                </form>
-                                            <% } else { %>
-                                                <span style="color: #64748b;">Processed</span>
-                                            <% } %>
-                                        </td>
-                                    <% } %>
-                                </tr>
-                            <% }); %>
-                        <% } %>
-                    </tbody>
-                </table>
-            </div>
+                    <% }) %>
+                </tbody>
+            </table>
         </div>
     </div>
+
+    <script>
+        const gDay = document.getElementById('guestDayDropdown');
+        const gSlot = document.getElementById('guestSlotDropdown');
+        if (gDay && gSlot) {
+            gDay.addEventListener('change', function() {
+                const isSat = this.value === 'Saturday';
+                gSlot.querySelectorAll('.afternoon-opt').forEach(opt => {
+                    opt.disabled = isSat;
+                    if (isSat && opt.selected) gSlot.selectedIndex = 0;
+                });
+                gSlot.querySelectorAll('.sat-only-opt').forEach(opt => {
+                    opt.disabled = !isSat;
+                    if (!isSat && opt.selected) gSlot.selectedIndex = 0;
+                });
+            });
+        }
+    </script>
 </body>
 </html>
