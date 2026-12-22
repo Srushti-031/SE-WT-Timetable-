@@ -1,0 +1,280 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f7f7f8;
+    color: #252525;
+}
+
+.login-container {
+    min-height: 100vh;
+    display: flex;
+}
+
+/* LEFT SECTION */
+
+.login-left {
+    width: 48%;
+    background: #a7192d;
+    color: white;
+    padding: 55px 65px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.brand-logo {
+    width: 42px;
+    height: 42px;
+    border: 2px solid white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+}
+
+.welcome-text {
+    max-width: 470px;
+}
+
+.small-heading {
+    font-size: 12px;
+    letter-spacing: 2px;
+    margin-bottom: 25px;
+    opacity: 0.8;
+}
+
+.welcome-text h1 {
+    font-size: 52px;
+    line-height: 1.15;
+    margin-bottom: 22px;
+}
+
+.welcome-text > p:last-child {
+    font-size: 16px;
+    line-height: 1.8;
+    opacity: 0.85;
+}
+
+.left-footer {
+    font-size: 13px;
+    opacity: 0.75;
+}
+
+/* RIGHT SECTION */
+
+.login-right {
+    width: 52%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 410px;
+}
+
+.login-label {
+    color: #a7192d;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    margin-bottom: 14px;
+}
+
+.login-card h2 {
+    font-size: 29px;
+    margin-bottom: 12px;
+}
+
+.login-description {
+    color: #777;
+    font-size: 14px;
+    margin-bottom: 35px;
+}
+
+.form-group {
+    margin-bottom: 23px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 15px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 14px;
+    outline: none;
+    transition: 0.2s;
+}
+
+.form-group input:focus {
+    border-color: #a7192d;
+    box-shadow: 0 0 0 3px rgba(167, 25, 45, 0.08);
+}
+
+.form-options {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 25px;
+    font-size: 13px;
+    color: #666;
+}
+
+.remember {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    background: #a7192d;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    background: #851326;
+}
+
+button:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+#message {
+    margin-top: 18px;
+    font-size: 13px;
+    text-align: center;
+}
+
+.login-footer {
+    margin-top: 65px;
+    text-align: center;
+    font-size: 12px;
+    color: #999;
+}
+
+/* DASHBOARDS */
+
+.dashboard-body {
+    min-height: 100vh;
+    background: #f5f5f7;
+}
+
+.dashboard-header {
+    background: #a7192d;
+    color: white;
+    padding: 22px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.dashboard-header h2 {
+    font-size: 21px;
+}
+
+.dashboard-header button {
+    width: auto;
+    padding: 10px 18px;
+    background: white;
+    color: #a7192d;
+}
+
+.dashboard-content {
+    padding: 55px 7%;
+}
+
+.dashboard-content h1 {
+    font-size: 30px;
+    margin-bottom: 12px;
+}
+
+.dashboard-content > p {
+    color: #777;
+    margin-bottom: 35px;
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 22px;
+}
+
+.dashboard-card {
+    background: white;
+    padding: 28px;
+    border-radius: 10px;
+    border: 1px solid #eee;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+}
+
+.dashboard-card h3 {
+    font-size: 17px;
+    margin-bottom: 12px;
+}
+
+.dashboard-card p {
+    color: #777;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 800px) {
+    .login-container {
+        flex-direction: column;
+    }
+
+    .login-left,
+    .login-right {
+        width: 100%;
+    }
+
+    .login-left {
+        min-height: 300px;
+        padding: 35px;
+    }
+
+    .welcome-text h1 {
+        font-size: 38px;
+    }
+
+    .left-footer {
+        margin-top: 35px;
+    }
+
+    .login-right {
+        padding: 55px 25px;
+    }
+}

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faculty Dashboard - KLE Tech CS & AI</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .card-link { text-decoration: none; color: inherit; display: block; }
+        .dashboard-card:hover { transform: translateY(-3px); transition: 0.2s; box-shadow: 0 4px 15px rgba(0,0,0,0.1); cursor: pointer; }
+
+        .module-section-box {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 24px 28px;
+            margin-bottom: 28px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+        }
+        .module-section-box.special-events-box {
+            background: #f8fafc;
+            border: 1.5px solid #cbd5e1;
+            border-top: 5px solid #1e3a8a;
+        }
+        .section-box-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .section-box-header h2 { font-size: 18px; color: #a7192d; margin: 0; }
+        .special-events-box .section-box-header h2 { color: #1e3a8a; }
+        .section-tag {
+            font-size: 11px; font-weight: bold; text-transform: uppercase;
+            letter-spacing: 1px; padding: 4px 10px; border-radius: 12px;
+            background: #fdf2f4; color: #a7192d;
+        }
+        .special-events-box .section-tag { background: #dbeafe; color: #1e40af; }
+        .unread-pill {
+            display: none;
+            margin-top: 10px;
+            background: #dbeafe;
+            color: #1d4ed8;
+            border: 1px solid #93c5fd;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body class="dashboard-body">
+
+    <header class="dashboard-header">
+        <h2>KLE TECH | Faculty Portal</h2>
+        <button id="logoutButton">Logout</button>
+    </header>
+
+    <main class="dashboard-content">
+        <h1 id="welcomeMessage">Welcome!</h1>
+        <p>Access your published teaching timetable, submit course preferences, or book auditorium/guest sessions.</p>
+
+        <!-- BOX 1: ACADEMIC TIMETABLE & PREFERENCES -->
+        <div class="module-section-box">
+            <div class="section-box-header">
+                <h2>📅 Academic Teaching Schedule &amp; Preferences</h2>
+                <span class="section-tag">Regular Classes &amp; Labs</span>
+            </div>
+
+            <section class="dashboard-grid">
+                <a href="/timetable" class="card-link">
+                    <div class="dashboard-card" style="border-left: 4px solid #a7192d;">
+                        <h3>My Timetable &amp; Notices</h3>
+                        <p>View assigned 3rd &amp; 5th semester teaching schedule and guest lecture messages.</p>
+                        <span id="unreadNotifBadge" class="unread-pill"></span>
+                    </div>
+                </a>
+
+                <a href="/preferences" class="card-link">
+                    <div class="dashboard-card" style="border-left: 4px solid #d97706;">
+                        <h3>Course Preferences</h3>
+                        <p>Submit teaching slot preferences around breaks and required venue.</p>
+                    </div>
+                </a>
+            </section>
+        </div>
+
+        <!-- BOX 2: SEPARATE BOX FOR AUDITORIUM BOOKING & GUEST LECTURE REQUESTS -->
+        <div class="module-section-box special-events-box">
+            <div class="section-box-header">
+                <h2>🏛️ Auditorium Booking &amp; Guest Lecture Requests</h2>
+                <span class="section-tag">Events &amp; Special Sessions</span>
+            </div>
+
+            <section class="dashboard-grid">
+                <a href="/bookings" class="card-link">
+                    <div class="dashboard-card" style="border-left: 4px solid #15803d;">
+                        <h3>Auditorium Booking (MAIN-AUD)</h3>
+                        <p>Reserve MAIN-AUD for department seminars or special events.</p>
+                    </div>
+                </a>
+
+                <a href="/guest" class="card-link">
+                    <div class="dashboard-card" style="border-left: 4px solid #2563eb;">
+                        <h3>Request Guest Faculty Lecture</h3>
+                        <p>Submit an industry expert / guest speaker request for Admin approval.</p>
+                    </div>
+                </a>
+            </section>
+        </div>
+    </main>
+
+    <div id="dashboardPage" data-role="faculty"></div>
+    <script src="script.js"></script>
+</body>
+</html>
